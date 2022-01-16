@@ -2,12 +2,14 @@
 
 ### First time:
 
-At first **clone repository**
+##### Clone repository
+
 ```
 git clone https://github.com/pawelWritesCode/godog-example-setup.git
 ```
+Note, that cloned repository **should not be inside GOPATH** (type `go env` to see value of `GOPATH`)!
 
-Then, **download go packages & godog CLI**. You can do it by
+##### Download go packages & godog CLI
 
 ```shell
 make download-dependencies
@@ -21,16 +23,15 @@ You can check whether `godog` CLI is globally available by:
 godog --version
 ```
 
-Note, that project directory **should not be inside GOPATH** !
+##### Create .env file
 
-Next, create `.env` file by
 ```shell
 make env
 ```
 
 This file contains godog environment variables. Adjust it to your needs.
 
-Finally, remove unnecessary files and directories ✂ (**run it just once**).
+##### ✂ Remove unnecessary files and directories
 
 **Warning**: This command removes `.git/`, `.github/`, `bin/`, `assets/`, `.gitignore` and example test suite from `features/` dir. If you want 
 to keep any of these (for example if you want to use `features/users_crud.feature` as example for your test suites),
@@ -51,7 +52,7 @@ Following commands run from local terminal in main project directory:
 godog
 ```
 
-##### Running **all tests** from console using **go** binary:
+##### Running **all tests** using **go** binary
 
 ```
 go test
