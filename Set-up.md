@@ -1,7 +1,5 @@
 ## Set-up:
 
-### First time:
-
 ##### Clone repository
 
 ```
