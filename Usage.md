@@ -1,6 +1,10 @@
-### Regular:
+### Usage:
+
+If you play with repo for first time, run test server suitable for your architecture from `assets/test_server/bin/` dir.
+
 
 Following commands run from local terminal in main project directory:
+
 
 ##### Running **all tests** directly by `godog` CLI
 
