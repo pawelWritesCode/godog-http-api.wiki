@@ -30,8 +30,9 @@ This file contains godog environment variables. Adjust it to your needs.
 
 #### ✂ Remove unnecessary files and directories
 
-**Warning**: This command removes `.git/`, `.github/`, `bin/`, `assets/`, `.gitignore` and example test suite from `features/` dir. If you want 
-to keep any of these (for example if you want to use `features/users_crud.feature` as example for your test suites),
+**Warning**: If you play with repo for first time, see Wiki's `Usage` section first!
+
+**Warning**: This command removes `.git/`, `.github/`, `bin/`, `assets/`, `.gitignore` and example test suites from `features/` dir. If you want to keep any of these (for example, you want to keep example tests to examine how provided steps works),
 then **do not run this command!**
 ```shell
 make clean
