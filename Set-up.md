@@ -1,12 +1,12 @@
 
-#### Clone repository
+### Clone repository
 
 ```
 git clone https://github.com/pawelWritesCode/godog-example-setup.git
 ```
 Note, that cloned repository **should not be inside GOPATH** (type `go env` to see value of `GOPATH`)!
 
-#### Download go packages & godog CLI
+### Download go packages & godog CLI
 
 ```shell
 make download-dependencies
@@ -14,21 +14,28 @@ make download-dependencies
 
 Afterwards, `godog` CLI (represented as binary file) will be downloaded to `$GOPATH/bin` directory. This directory should be added to
 your [$PATH](https://en.wikipedia.org/wiki/PATH_(variable))! 
+
+**Warning**: If you don't know how to change `$PATH`, temporary try this in your terminal:
+```
+export PATH=$PATH:$GOPATH/bin
+```
+
 You can check whether `godog` CLI is globally available by:
 
 ```shell
 godog --version
 ```
 
-#### Create .env file
+
+### Create .env file
 
 ```shell
 make env
 ```
 
-This file contains godog environment variables. Adjust it to your needs.
+In your project directory `.env` file will appear. This file contains godog environment variables. Adjust it to your needs.
 
-#### ✂ Remove unnecessary files and directories
+### ✂ Remove unnecessary files and directories
 
 **Warning**: If you play with repo for first time, see Wiki's `Usage` section first!
 
