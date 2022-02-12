@@ -69,6 +69,34 @@ Given I generate a random "int" in the range from "18" to "48" and save it as "R
 Given I generate a random "float" in the range from "35" to "38" and save it as "RANDOM_TEMPERATURE_C"
 ```
 
+
+
+### Preserving data
+Steps from this section allows to save data into scenario cache.
+
+#### ^I save "([^"]*)" as "([^"]*)"$
+This step allows to save arbitrary data from first argument into scenario cache under any key passed as second argument.
+
+Example:
+```cucumber
+Given I save "application/json" as "CONTENT_TYPE_JSON"
+Given I save "Paweł" as "MY_NAME"
+```
+
+#### ^I save from the last response JSON node "([^"]*)" as "([^"]*)"$
+This steps allows to obtain JSON node from last HTTP(s) response and save it in scenario chace under given key.
+
+First argument `node "([^"]*)" as` should have syntax acceptable by one of json-path libraries:
+* https://github.com/pawelWritesCode/qjson
+* https://github.com/oliveagle/jsonpath
+
+Example of available syntax:
+* `data[0].firstName` or `$.data[0].firstName` to get `abc` from `{"data": [{"firstName": "abc", "lastName": "cdf", age:30}, {...}]}`
+* `root[0].size` to get `20000` from `[{"name": "Lublin", "size": 10000}, {"name": "Warsaw", "size": 20000}]`
+* `firstName` or `$.firstName ` to get `abc` from `{"firstName": "abc", "lastName": "cdf", age:30}`
+
+Last argument `as "([^"]*)"` allows you to pick name under which picked node value will be saved in scenario cache.
+
 ### Debugging
 Steps from this section allows to debug scenario.
 
