@@ -107,3 +107,18 @@ Example:
 ```cucumber
 Given I stop debug mode
 ```
+
+### Flow control
+Steps from this section allows to manipulate flow of scenario.
+
+#### ^I wait "([^"]*)"
+This step allows to stop scenario execution for some time. Sometimes, if you know, that API does not process your request imidiately, and you want to wait for short amount of time before sending another HTTP(s) request you can do it with this method.
+
+The only one argument, should be string acceptable by [time.ParseDuration](https://pkg.go.dev/time#ParseDuration). 
+
+Example:
+
+```cucumber
+Given I wait "3s"
+Given I wait "20ms"
+```
