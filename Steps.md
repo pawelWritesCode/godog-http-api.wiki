@@ -69,7 +69,168 @@ Given I generate a random "int" in the range from "18" to "48" and save it as "R
 Given I generate a random "float" in the range from "35" to "38" and save it as "RANDOM_TEMPERATURE_C"
 ```
 
+### Sending HTTP(s) requests
+Steps from this section allows to send HTTP(s) request. 
 
+You can use one of two ways to send HTTP(s) request:
+
+First, composed but less customisable:
+
+Simply use step `I send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" with body and headers:`
+As last argument pass docstring in JSON or YAML format with keys "body" and "headers".
+Internally, no matter which format you choose, data will be serialized to JSON and send in this format.
+
+Second, more customisable:
+
+First prepare request with `^I prepare new "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" and save it as "([^"]*)"$`, then set headers if required with step `^I set following headers for prepared request "([^"]*)":$`, next set request body with step `^I set following body for prepared request "([^"]*)":$`, finally send request with step `^I send request "([^"]*)"$`.
+
+#### ^I send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" with body and headers:$
+This steps allows to send HTTP(s) request.
+
+First argument `send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request` is one of well known HTTP request methods.
+
+Second argument `to "([^"]*)" with` should be full valid URL. Argument accepts template values. For example `to "{{.MY_APP_URL}}/api/user" with` or `to "https://www.example.com" with`. Of course `{{.MY_APP_URL}}` should be previously saved in scenario cache.
+
+Last argument, should be Docstring in form of YAML or JSON with keys: `body`, `headers`. For example
+```cucumber
+    """
+    {
+        "body": {
+            "firstName": "{{.RANDOM_FIRST_NAME}}",
+            "lastName": "{{.RANDOM_LAST_NAME}}",
+            "age": {{.RANDOM_AGE}}
+        },
+        "headers": {
+            "Content-Type": "application/json"
+        }
+    }
+    """
+```
+or YAML equivalent
+```cucumber
+"""
+---
+body:
+  firstName: "{{.RANDOM_FIRST_NAME}}"
+  lastName: "{{.RANDOM_LAST_NAME}}"
+  age: {{.RANDOM_AGE}}
+headers:
+  Content-Type: application/json
+"""
+```
+
+No matter which data format you choose, internally it will be serialized to JSON and send in this format. You have to choose second flow described previously to send HTTP(s) request with request body in any format.
+
+Examples:
+```cucumber
+    When I send "POST" request to "{{.MY_APP_URL}}/users" with body and headers:
+    """
+    {
+        "body": {
+            "firstName": "{{.RANDOM_FIRST_NAME}}",
+            "lastName": "{{.RANDOM_LAST_NAME}}",
+            "age": {{.RANDOM_AGE}}
+        },
+        "headers": {
+            "Content-Type": "application/json"
+        }
+    }
+    """
+```
+
+```cucumber
+    When I send "DELETE" request to "{{.MY_APP_URL}}/users/{{.USER_ID}}" with body and headers:
+    """
+    {
+        "body": {},
+        "headers": {
+            "Content-Type": "application/json"
+        }
+    }
+    """
+```
+
+#### ^I prepare new "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" and save it as "([^"]*)"
+This step prepares new HTTP(s) request.
+
+First argument `send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request` is one of well known HTTP request methods.
+
+Second argument `to "([^"]*)" with` should be full valid URL. Argument accepts template values. For example `to "{{.MY_APP_URL}}/api/user" with` or `to "https://www.example.com" with`. Of course `{{.MY_APP_URL}}` should be previously saved in scenario cache.
+
+Last argument `and save it as "([^"]*)"$` allows you to pick name under which prepared request will be saved in scenario cache.
+
+Example:
+```cucumber
+Given I prepare new "POST" request to "{{.MY_APP_URL}}/users" and save it as "CREATE_USER"
+```
+
+#### ^I set following headers for prepared request "([^"]*)":$
+This step allows to set headers for previously prepared request
+
+First argument `request "([^"]*)"` should be name under which request is saved in scenario cache. For example `request "CREATE_USER"`.
+
+Second argument should be Docstring in form of YAML or JSON with headers. It accepts template values.
+
+Example:
+```cucumber
+Given I set following headers for prepared request "CREATE_USER":
+"""
+---
+Content-Type: application/json
+"""
+```
+
+```cucumber
+Given I set following headers for prepared request "CREATE_USER":
+"""
+{
+   "Content-Type": "application/json"
+}
+"""
+```
+
+#### ^I set following body for prepared request "([^"]*)":$
+This step allows to set request body in any format.
+
+First argument `request "([^"]*)"` should be name under which request is saved in scenario cache. For example `request "CREATE_USER"`.
+
+Second argument should be Docstring in any form. It accepts template values.
+
+Examples:
+```cucumber
+Given I set following body for prepared request "CREATE_USER":
+"""
+{
+    "firstName": "{{.RANDOM_FIRST_NAME}}",
+    "lastName": "{{.RANDOM_LAST_NAME}}",
+    "age": {{.RANDOM_AGE}}
+}
+"""
+```
+
+```cucumber
+Given I set following body for prepared request "CREATE_USER":
+"""
+plain text
+"""
+```
+
+```cucumber
+Given I set following body for prepared request "CREATE_USER":
+"""
+---
+firstName: {{.RANDOM_FIRST_NAME}}
+age: {{.RANDOM_AGE}}
+"""
+```
+
+#### ^I send request "([^"]*)"$
+This step sends previously prepared request. May be used many times for one request.
+
+Example:
+```cucumber
+When I send request "CREATE_USER"
+```
 
 ### Preserving data
 Steps from this section allows to save data into scenario cache.
@@ -96,6 +257,13 @@ Example of available syntax:
 * `firstName` or `$.firstName ` to get `abc` from `{"firstName": "abc", "lastName": "cdf", age:30}`
 
 Last argument `as "([^"]*)"` allows you to pick name under which picked node value will be saved in scenario cache.
+
+Example:
+```cucumber
+And I save from the last response JSON node "id" as "USER_ID"
+And I save from the last response JSON node "$.id" as "USER_ID"
+And I save from the last response JSON node "root[0].size" as "TOWN_SIZE"
+```
 
 ### Debugging
 Steps from this section allows to debug scenario.
