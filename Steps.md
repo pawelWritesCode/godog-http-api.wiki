@@ -232,6 +232,187 @@ Example:
 When I send request "CREATE_USER"
 ```
 
+### Assertions
+This section contains steps that allow to assert against last HTTP(s) response. 
+
+Some steps will accept as arguments json-path syntax from two different libraries:
+* https://github.com/pawelWritesCode/qjson
+* https://github.com/oliveagle/jsonpath
+
+Example of available syntax:
+* `data[0].firstName` or `$.data[0].firstName` to get `abc` from `{"data": [{"firstName": "abc", "lastName": "cdf", age:30}, {...}]}`
+* `root[0].size` to get `20000` from `[{"name": "Lublin", "size": 10000}, {"name": "Warsaw", "size": 20000}]`
+* `firstName` or `$.firstName ` to get `abc` from `{"firstName": "abc", "lastName": "cdf", age:30}`
+
+If you would like to use your own(custom) json-path library, then you have to do following:
+
+Notice that State's service `JSONPathResolver jsonpath.Resolver` is responsible for finding JSON node. To change it, use setter method:
+```go
+func (s *State) SetJSONPathResolver(j jsonpath.Resolver)
+```
+So, you have to create struct, implement on it interface `jsonpath.Resolver` with your json-path implementation. Then simply add small piece of code into `main_test.go` file in `InitializeScenario` method after `Scenario` initialization:
+```go
+scenario.State.SetJSONPathResolver(myResolver)
+```
+From now on, every method that allows to use json-path to find nodes, will use your implementation.
+
+#### ^the response should have header "([^"]*)"$
+This step checks whether last HTTP(s) response has given header. Argument is case sensitive.
+
+Examples: 
+```cucumber
+And the response should have header "Content-Length"
+```
+
+#### ^the response should have header "([^"]*)" of value "([^"]*)"$
+This step checks whether last HTTP(s) response has given header of given value. First argument should be name of header and is case sensitive, second argument should be value of header, it may contain template values.
+
+Examples:
+```cucumber
+And the response should have header "Content-Type" of value "{{.CONTENT_TYPE_JSON}}; charset=UTF-8"
+```
+
+#### ^the response status code should be (\d+)$
+This step checks against last HTTP(s) response [status code](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status).
+
+Examples:
+```cucumber
+Then the response status code should be 201
+```
+
+#### ^the JSON response should have node "([^"]*)"$
+This step checks whether last HTTP(s) response body has given JSON node. Argument use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+
+Examples: 
+```cucumber
+And the JSON response should have node "data[0].firstName"
+And the JSON response should have node "$.data[0].firstName"
+```
+
+#### ^the JSON response should have nodes "([^"]*)"
+This step checks whether last HTTP(s) response body has given JSON nodes.
+
+Argument should contain list of expressions-strings pointing at JSON nodes, acceptable by State's JSONPathResolver, separated by comma.
+
+Examples:
+```cucumber
+And the JSON response should have nodes "$.data[0].firstName, data[0].lastName, data[1].age"
+And the JSON response should have nodes "id"
+```
+
+#### ^the JSON node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"$
+This step allows to check last HTTP(s) response JSON node against given value.
+
+First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+
+Second argument `be "(string|int|float|bool)" of` should be one of available data types that you expect.
+
+Third argument `value "([^"]*)"` should be value of given node. Argument accepts template values.
+
+Examples:
+```cucumber
+And the JSON node "firstName" should be "string" of value "{{.RANDOM_FIRST_NAME}}"
+And the JSON node "$.lastName" should be "string" of value "{{.RANDOM_LAST_NAME}}"
+And the JSON node "age" should be "int" of value "{{.RANDOM_AGE}}"
+And the JSON node "$.age" should be "int" of value "18"
+```
+
+#### ^the JSON node "([^"]*)" should be slice of length "(\d+)"$
+This step allows to check whether given last HTTP(s) response body JSON node is slice of given length
+
+First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+
+Second argument `of length "(\d+)"` should be non-negative integer.
+
+Example:
+```cucumber
+And the JSON node "users" should be slice of length "3"
+```
+
+#### ^the JSON node "([^"]*)" should be "(nil|string|int|float|bool|map|slice)"$
+This step allows to check whether given last HTTP(s) response body JSON node has given type.
+
+First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+
+Second `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
+
+Examples:
+```cucumber
+And the JSON node "users" should be "slice"
+And the JSON node "$.data" should be "nil"
+And the JSON node "data.users[1].description" should be "string"
+```
+
+#### ^the JSON node "([^"]*)" should not be "(nil|string|int|float|bool|map|slice)"$
+This step allows to check whether given last HTTP(s) response body JSON node is not of given type.
+
+First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+
+Second `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
+
+Examples:
+```cucumber
+And the JSON node "users" should not be "int"
+And the JSON node "$.data" should not be "nil"
+And the JSON node "data.users[1].description" should not be "bool"
+```
+
+#### ^the response body should have type "(JSON)"$
+This step allows to check whether given last HTTP(s) response body has given type
+
+First argument `type "(JSON)"` should be one of available data formats. Default setup contains only one available format: JSON. This is subject to change in future.
+
+Example:
+```cucumber
+And the response body should have type "JSON"
+```
+
+#### ^the response body should be valid according to JSON schema "([^"]*)"$
+This step allows to check wheter given last HTTP(s) response body is valid according to JSON schema. In tesitng, it is common to do that type of assertions. JSON schema may be used not only in tests, but also in documentation. That kind of step allows to check not only last response body but also helps keep documentation up to date.
+
+Argument `JSON schema "([^"]*)"` may be:
+* full OS path to json schema
+* relative OS path to json schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your json schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
+* full valid URL to JSON schema.
+
+Note that at this moment, this argument does not allow to pass template values. So, it can't be for example: `JSON schema "{{.MY_APP_URL}}/schemas/user.json"`
+
+Examples:
+```cucumber
+And the response body should be valid according to JSON schema "/usr/local/schemas/user/get_user.json"
+And the response body should be valid according to JSON schema "user/get_user.json"
+And the response body should be valid according to JSON schema "https://raw.githubusercontent.com/pawelWritesCode/godog-example-setup/main/assets/test_server/doc/schema/user/get_user.json"
+```
+
+#### ^the response body should be valid according to JSON schema:$
+This step allows to check wheter given last HTTP(s) response body is valid according to JSON schema. 
+
+The only one argument, should be Docstring with json-schema
+
+Example:
+```cucumber
+And the response body should be valid according to JSON schema:
+"""
+{
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "create user",
+   "description": "Valid response from create user endpoint",
+   "type": "object"
+}
+"""
+```
+
+#### ^time between last request and response should be less than or equal to "([^"]*)"$
+This step allows to make assertions on time between sending HTTP(s) request and receiving response.
+
+The only one argument `to "([^"]*)"` should be string acceptable by [time.ParseDuration](https://pkg.go.dev/time#ParseDuration).
+
+Examples:
+```cucumber
+And time between last request and response should be less than or equal to "2s"
+And time between last request and response should be less than or equal to "5ms"
+```
+
 ### Preserving data
 Steps from this section allows to save data into scenario cache.
 
@@ -250,11 +431,6 @@ This steps allows to obtain JSON node from last HTTP(s) response and save it in 
 First argument `node "([^"]*)" as` should have syntax acceptable by one of json-path libraries:
 * https://github.com/pawelWritesCode/qjson
 * https://github.com/oliveagle/jsonpath
-
-Example of available syntax:
-* `data[0].firstName` or `$.data[0].firstName` to get `abc` from `{"data": [{"firstName": "abc", "lastName": "cdf", age:30}, {...}]}`
-* `root[0].size` to get `20000` from `[{"name": "Lublin", "size": 10000}, {"name": "Warsaw", "size": 20000}]`
-* `firstName` or `$.firstName ` to get `abc` from `{"firstName": "abc", "lastName": "cdf", age:30}`
 
 Last argument `as "([^"]*)"` allows you to pick name under which picked node value will be saved in scenario cache.
 
