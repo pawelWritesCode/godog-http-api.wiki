@@ -69,6 +69,31 @@ Given I generate a random "int" in the range from "18" to "48" and save it as "R
 Given I generate a random "float" in the range from "35" to "38" and save it as "RANDOM_TEMPERATURE_C"
 ```
 
+#### ^I generate current time and travel "(backward|forward)" "([^"]*)" in time and save it as "([^"]*)"$
+This step allows to generate time object, moved backward/forward in time and save it to scenario cache.
+
+First argument `and travel "(backward|forward)"` tells whether user want to move forward or backward in time. If you want to simply get current time object just pass any of both. 
+
+Second argument `"([^"]*)" in time` should be string acceptable by [time.ParseDuration](https://pkg.go.dev/time#ParseDuration). It tells how much time should we travel in time. 
+
+Last argument `and save it as "([^"]*)"$` allows you to pick name under which generated time object will be saved in scenario cache.
+
+Futher use of this saved time object should be done through templates. You most probably want to format it according to your needs. Syntax is:
+`{{.CACHE-KEY-OF-TIME-OBJECT.Format "time-format"}}`. See avaialble [time-formats](https://pkg.go.dev/time#pkg-constants). 
+Examples:
+```cucumber
+Given I generate current time and travel "forward" "0s" in time and save it as "CURRENT_TIME"
+Given I generate current time and travel "forward" "31d" in time and save it as "NEXT_MONTH"
+Given I generate current time and travel "backward" "5m" in time and save it as "5_MINUTES_AGO"
+```
+
+Examples of usage in Docstring (assuming, that time object is saved under `TIME` key in scenario cache): 
+```go
+`{{.TIME}}`
+`{{.TIME.Format "2006-01-02T15:04:05Z07:00"}}`
+`{{.TIME.Format "2006-01-02"}}`
+```
+
 ### Sending HTTP(s) requests
 Steps from this section allows to send HTTP(s) request. 
 
@@ -357,14 +382,14 @@ And the JSON node "$.data" should not be "nil"
 And the JSON node "data.users[1].description" should not be "bool"
 ```
 
-#### ^the response body should have type "(JSON)"$
-This step allows to check whether given last HTTP(s) response body has given type
+#### ^the response body should have format "(JSON)"$
+This step allows to check whether given last HTTP(s) response body has given format
 
-First argument `type "(JSON)"` should be one of available data formats. Default setup contains only one available format: JSON. This is subject to change in future.
+First argument `format "(JSON)"` should be one of available data formats. Default setup contains only one available format: JSON. This is subject to change in future.
 
 Example:
 ```cucumber
-And the response body should have type "JSON"
+And the response body should have format "JSON"
 ```
 
 #### ^the response body should be valid according to JSON schema "([^"]*)"$
@@ -452,6 +477,14 @@ if s.Debugger.IsOn() {
 }
 ```
 where `...` represents some code that usually prints additional info.
+
+#### ^I stop scenario execution$
+This step stops scenario execution
+
+Example:
+```cucumber
+And I stop scenario execution
+```
 
 #### ^I print last response body$
 This step simply prints to console last HTTP(s) response body.
