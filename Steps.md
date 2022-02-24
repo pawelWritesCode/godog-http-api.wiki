@@ -107,7 +107,7 @@ Internally, no matter which format you choose, data will be serialized to JSON a
 
 Second, more customisable:
 
-First prepare request with `^I prepare new "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" and save it as "([^"]*)"$`, then set headers if required with step `^I set following headers for prepared request "([^"]*)":$`, next set request body with step `^I set following body for prepared request "([^"]*)":$`, finally send request with step `^I send request "([^"]*)"$`.
+First prepare request with `^I prepare new "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" and save it as "([^"]*)"$`, then set headers if required with step `^I set following headers for prepared request "([^"]*)":$`, next set cookies if required with step `^I set following cookies for prepared request "([^"]*)":$` next set request body with step `^I set following body for prepared request "([^"]*)":$`, finally send request with step `^I send request "([^"]*)"$`.
 
 #### ^I send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" with body and headers:$
 This steps allows to send HTTP(s) request.
@@ -214,6 +214,26 @@ Given I set following headers for prepared request "CREATE_USER":
 """
 ```
 
+#### ^I set following cookies for prepared request "([^"]*)":$
+This step allows to set cookies for prepared request. 
+
+First argument `request "([^"]*)"` should be name under which request is saved in scenario cache. For example `request "CREATE_USER"`.
+
+Second argument should be Docstring in YAML or JSON with list of elements having keys `name` and `value`.
+
+Examples:
+```cucumber
+Given I set following cookies for prepared request "CREATE_USER":
+"""
+[
+  {
+     "name": "csrf_token",
+     "value": "this_cookie_is_unnecessary_just_added_for_demonstration"
+  }
+]
+"""
+```
+
 #### ^I set following body for prepared request "([^"]*)":$
 This step allows to set request body in any format.
 
@@ -290,11 +310,36 @@ And the response should have header "Content-Length"
 ```
 
 #### ^the response should have header "([^"]*)" of value "([^"]*)"$
-This step checks whether last HTTP(s) response has given header of given value. First argument should be name of header and is case sensitive, second argument should be value of header, it may contain template values.
+This step checks whether last HTTP(s) response has given header of given value. 
+
+First argument should be name of header and is case sensitive, second argument should be value of header, it may contain template values.
 
 Examples:
 ```cucumber
 And the response should have header "Content-Type" of value "{{.CONTENT_TYPE_JSON}}; charset=UTF-8"
+```
+
+#### ^the response should have cookie "([^"]*)"$
+This step checks whether last  HTTP(s) response has given cookie.
+
+The only one argument should be name of cookie.
+
+Examples:
+```cucumber
+And the response should have cookie "session_id"
+```
+
+#### ^the response should have cookie "([^"]*)" of value "([^"]*)"$
+This step checks whether last HTTP(s) response has given cookie of given value.
+
+First argument `cookie "([^"]*)" of` should be cookie name.
+
+Second argument `value "([^"]*)"` should be cookie value. This argument accepts template values.
+
+Examples:
+```cucumber
+And the response should have cookie "mobile_format" of value "false"
+And the response should have cookie "user_name" of value "{{.RANDOM_USER_FIRST_NAME}}_{{.RANDOM_USER_LAST_NAME}}"
 ```
 
 #### ^the response status code should be (\d+)$
