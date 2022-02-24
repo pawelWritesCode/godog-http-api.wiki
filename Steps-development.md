@@ -166,7 +166,7 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 		return err
 	}
 
-	if err = s.ISaveFromTheLastResponseJSONNodeAs("access_token", "ADMIN_ACCESS_TOKEN"); err != nil {
+	if err = s.ISaveFromTheLastResponseJSONNodeAs("access_token", cacheKey); err != nil {
 		return err
 	}
 	
