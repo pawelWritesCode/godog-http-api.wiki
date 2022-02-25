@@ -472,6 +472,55 @@ And the response body should be valid according to JSON schema:
 """
 ```
 
+#### ^the JSON node "([^"]*)" should be valid according to JSON schema "([^"]*)"$
+This step allows to check whether given JSON node is valid according to provided as reference JSON schema
+
+First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+
+Argument `JSON schema "([^"]*)"` may be:
+* full OS path to json schema
+* relative OS path to json schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your json schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
+* full valid URL to JSON schema.
+
+Note that at this moment, this argument does not allow to pass template values. So, it can't be for example: `JSON schema "{{.MY_APP_URL}}/schemas/user.json"`
+
+Examples:
+```cucumber
+And the JSON node "data" should be valid according to JSON schema "v1/data.json"
+And the JSON node "user[0].address" should be valid according to JSON schema "https://www.json-schemas.com/adress.json"
+```
+
+#### ^the JSON node "([^"]*)" should be valid according to JSON schema:
+This step allows to check whether given JSON node is valid according to provided as docstring JSON schema
+
+First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+
+Second argument should be Docstring with json-schema
+
+Examples:
+```cucumber
+And the JSON node "$.data" should be valid according to JSON schema:
+"""
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "users data",
+    "description": "users data",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "name": {
+                "type": "string"
+            },
+	    "age": {
+                "type": "integer"
+            }
+        }
+    }
+}
+"""
+```
+
 #### ^time between last request and response should be less than or equal to "([^"]*)"$
 This step allows to make assertions on time between sending HTTP(s) request and receiving response.
 
