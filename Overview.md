@@ -41,7 +41,7 @@ Feature: Adding new user
     {
         "body": {
             "firstName": "{{.RANDOM_FIRST_NAME}}",
-            "lastName": "{{.RANDOM_LAST_NAME}}",
+            "lastName": "doe-{{.RANDOM_LAST_NAME}}",
             "age": {{.RANDOM_AGE}}
         },
         "headers": {
@@ -102,6 +102,8 @@ Feature: Adding new user
     #
     # node value may be fixed or obtained from scenario cache with syntax from go text/template package
     And the JSON node "firstName" should be "string" of value "{{.RANDOM_FIRST_NAME}}"
-    And the JSON node "$.lastName" should be "string" of value "{{.RANDOM_LAST_NAME}}"
+    And the JSON node "$.lastName" should be "string" of value "doe-{{.RANDOM_LAST_NAME}}"
     And the JSON node "age" should be "int" of value "{{.RANDOM_AGE}}"
+    # we can also check whether JSON node match provided regExp
+    And the JSON node "lastName" should match regExp "doe-.*"
 ```
