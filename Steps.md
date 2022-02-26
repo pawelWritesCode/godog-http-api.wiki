@@ -3,7 +3,17 @@
 ### Data generation
 Steps from this section allows to generate random data and save it in scenario cache under provided cache key for future use.
 To obtain once saved value, use syntax from [text/template](https://pkg.go.dev/text/template) package. Usually it will look something
-like this: `{{.YOUR-VARIABLE-NAME}}`. Note that not every method allow to use template values!
+like this: `{{.YOUR-VARIABLE-NAME}}`.
+
+#### ^I generate a random bool value and save it as "([^"]*)"$
+This step allows to generate random boolean value and save it in scenario cache.
+
+The only one argument `it as "([^"]*)"` allows you to pick name under which generated boolean value will be saved in scenario cache.
+
+Example:
+```cucumber
+Given I generate a random bool value and save it as "IS_WATER_BOILING"
+```
 
 #### ^I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" characters and save it as "([^"]*)"$
 This step generates random word and save it in scenario cache. First two arguments:
@@ -21,7 +31,7 @@ Next argument `of "(ASCII|UNICODE|polish|english|russian)" characters` allows to
 * english - characters that exist in english alphabet
 * russian - characters that exist in russian alphabet
 
-If you want to add ability to generate word from your custom charset, see `IGenerateARandomRunesOfLengthWithCharactersAndSaveItAs` method. You have to add another `case` with your charset. You have also add it to step definition. For example, lets say you want to add ability to generate word from german characters, then - in method, add
+If you want to add ability to generate word from your custom charset, see `IGenerateARandomRunesOfLengthWithCharactersAndSaveItAs` method (located in _scenario.go_ file). You have to add another `case` with your charset. You have to add it also to step definition. For example, lets say you want to add ability to generate word from german characters, then - in method, add
 ```
 case "german":
 		generateWordFunc = s.State.IGenerateARandomRunesInTheRangeToAndSaveItAs("aAäÄ...")
@@ -286,7 +296,7 @@ Some steps will accept as arguments json-path syntax from two different librarie
 
 Example of available syntax:
 * `data[0].firstName` or `$.data[0].firstName` to get `abc` from `{"data": [{"firstName": "abc", "lastName": "cdf", age:30}, {...}]}`
-* `root[0].size` to get `20000` from `[{"name": "Lublin", "size": 10000}, {"name": "Warsaw", "size": 20000}]`
+* `root[1].size` to get `20000` from `[{"name": "Lublin", "size": 10000}, {"name": "Warsaw", "size": 20000}]`
 * `firstName` or `$.firstName ` to get `abc` from `{"firstName": "abc", "lastName": "cdf", age:30}`
 
 If you would like to use your own(custom) json-path library, then you have to do following:
@@ -302,7 +312,7 @@ scenario.State.SetJSONPathResolver(myResolver)
 From now on, every method that allows to use json-path to find nodes, will use your implementation.
 
 #### ^the response should have header "([^"]*)"$
-This step checks whether last HTTP(s) response has given header. Argument is case sensitive.
+This step checks whether last HTTP(s) response has given header. Argument `have header "([^"]*)"` is case sensitive.
 
 Examples: 
 ```cucumber
@@ -312,7 +322,7 @@ And the response should have header "Content-Length"
 #### ^the response should have header "([^"]*)" of value "([^"]*)"$
 This step checks whether last HTTP(s) response has given header of given value. 
 
-First argument should be name of header and is case sensitive, second argument should be value of header, it may contain template values.
+First argument `header "([^"]*)" of` should be name of header and is case sensitive, second argument `of value "([^"]*)"` should be value of header, it may contain template values.
 
 Examples:
 ```cucumber
@@ -322,7 +332,7 @@ And the response should have header "Content-Type" of value "{{.CONTENT_TYPE_JSO
 #### ^the response should have cookie "([^"]*)"$
 This step checks whether last  HTTP(s) response has given cookie.
 
-The only one argument should be name of cookie.
+The only one argument `have cookie "([^"]*)"` should be name of cookie.
 
 Examples:
 ```cucumber
@@ -425,6 +435,18 @@ Examples:
 And the JSON node "users" should not be "int"
 And the JSON node "$.data" should not be "nil"
 And the JSON node "data.users[1].description" should not be "bool"
+```
+
+#### ^the JSON node "([^"]*)" should match regExp "([^"]*)"$
+This step allows to check whether given last HTTP(s) response body JSON node matches given regExp
+
+First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+
+Second argument `match regExp "([^"]*)"` should be valid [regular expression](https://pkg.go.dev/regexp#pkg-overview).
+
+Examples:
+```cucumber
+And the JSON node "lastName" should match regExp "doe-.*"
 ```
 
 #### ^the response body should have format "(JSON)"$
