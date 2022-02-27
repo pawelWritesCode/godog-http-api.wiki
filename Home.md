@@ -6,3 +6,13 @@ Welcome to the godog-example-setup wiki!
 * [Steps](https://github.com/pawelWritesCode/godog-example-setup/wiki/Steps) - describes each available step and how to use it in tests,
 * [Steps development](https://github.com/pawelWritesCode/godog-example-setup/wiki/Steps-development) - how to create your custom steps using internal services,
 * [Usage](https://github.com/pawelWritesCode/godog-example-setup/wiki/Usage) - how to use repository (run tests).
+
+There is common myth, that says: _programming is easy, testing is hard_. In the reality, it is usually oposite. However, testing still require some work to do.
+
+One of mandatory tasks is to find proper tool, which will be used to write e2e tests. 
+
+Godog is one of possibilities. It is implementation of [gherkin](https://cucumber.io/docs/gherkin/) syntax in GoLang. Tests following gherkin syntax are easy to read for anyone interested in given topic, because they are like common, well known sentences in some language.
+
+If developer finds it useful, first task is to read [godog](https://github.com/cucumber/godog) documentation and understand basic contepts, next it needs to be bootstraped and developed for given purpose. This usually takes time and in the reality is continuous - never ending process.
+
+And that is why this repository exists. It defines folder structure, bootstrap basic components of framework, gives for free over 35 well documented methods for working with HTTP API. On top of that, framework is developed with debugging in mind, to help anyone write reliable tests. Also repository contain binary with example REST API server and tests written for it. 
