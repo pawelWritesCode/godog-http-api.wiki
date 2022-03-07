@@ -113,7 +113,7 @@ First, composed but less customisable:
 
 Simply use step `I send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" with body and headers:`
 As last argument pass docstring in JSON or YAML format with keys "body" and "headers".
-Internally, no matter which format you choose, data will be serialized to JSON and send in this format.
+If you pick JSON format - request body will be send in JSON, if you pick YAML format - request body will be send in YAML.
 
 Second, more customisable:
 
@@ -153,8 +153,6 @@ headers:
   Content-Type: application/json
 """
 ```
-
-No matter which data format you choose, internally it will be serialized to JSON and send in this format. You have to choose second flow described previously to send HTTP(s) request with request body in any format.
 
 Examples:
 ```cucumber
@@ -290,9 +288,10 @@ When I send request "CREATE_USER"
 ### Assertions
 This section contains steps that allow to assert against last HTTP(s) response. 
 
-Some steps will accept as arguments json-path syntax from two different libraries:
-* https://github.com/pawelWritesCode/qjson
-* https://github.com/oliveagle/jsonpath
+Some steps will accept as arguments "json-path" syntax from following libraries:
+* https://github.com/pawelWritesCode/qjson (JSON)
+* https://github.com/oliveagle/jsonpath (JSON)
+* https://github.com/goccy/go-yaml (YAML)
 
 Example of available syntax:
 * `data[0].firstName` or `$.data[0].firstName` to get `abc` from `{"data": [{"firstName": "abc", "lastName": "cdf", age:30}, {...}]}`
@@ -301,14 +300,36 @@ Example of available syntax:
 
 If you would like to use your own(custom) json-path library, then you have to do following:
 
-Notice that State's service `JSONPathResolver jsonpath.Resolver` is responsible for finding JSON node. To change it, use setter method:
+Notice that State's field `PathFinders` is responsible for finding nodes from last HTTP(s) response body.
 ```go
-func (s *State) SetJSONPathResolver(j jsonpath.Resolver)
+// PathFinders is container for different data types pathfinders.
+type PathFinders struct {
+	// JSON is entity that has ability to obtain data from bytes in JSON format
+	JSON pathfinder.PathFinder
+
+	// YAML is entity that has ability to obtain data from bytes in YAML format
+	YAML pathfinder.PathFinder
+}
 ```
-So, you have to create struct, implement on it interface `jsonpath.Resolver` with your json-path implementation. Then simply add small piece of code into `main_test.go` file in `InitializeScenario` method after `Scenario` initialization:
+
+To change it, use one of setter method:
 ```go
-scenario.State.SetJSONPathResolver(myResolver)
+// SetJSONPathFinder sets new JSON pathfinder for State
+func (s *State) SetJSONPathFinder(r pathfinder.PathFinder)
+
+// SetYAMLPathFinder sets new YAML pathfinder for State
+func (s *State) SetYAMLPathFinder(r pathfinder.PathFinder)
 ```
+
+So, you have to create struct, implement on it interface `pathfinder.PathFinder` with your json-path implementation. Then simply add small piece of code into `main_test.go` file in `InitializeScenario` method after `Scenario` initialization:
+```go
+scenario.State.SetJSONPathFinder(myPathFinder)
+```
+or 
+```go
+scenario.State.SetYAMLPathFinder(myPathFinder)
+```
+
 From now on, every method that allows to use json-path to find nodes, will use your implementation.
 
 #### ^the response should have header "([^"]*)"$
@@ -360,130 +381,147 @@ Examples:
 Then the response status code should be 201
 ```
 
-#### ^the JSON response should have node "([^"]*)"$
-This step checks whether last HTTP(s) response body has given JSON node. Argument use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+#### ^the "(JSON|YAML)" response should have node "([^"]*)"$
+This step checks whether last HTTP(s) response body has given JSON/YAML node. Argument use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
 
 Examples: 
 ```cucumber
-And the JSON response should have node "data[0].firstName"
-And the JSON response should have node "$.data[0].firstName"
+And the "JSON" response should have node "data[0].firstName"
+And the "JSON" response should have node "$.data[0].firstName"
+And the "YAML" response should have node "$.data[0].firstName"
 ```
 
-#### ^the JSON response should have nodes "([^"]*)"
-This step checks whether last HTTP(s) response body has given JSON nodes.
+#### ^the "(JSON|YAML)" response should have nodes "([^"]*)"$
+This step checks whether last HTTP(s) response body has given JSON/YAML nodes.
 
-Argument should contain list of expressions-strings pointing at JSON nodes, acceptable by State's JSONPathResolver, separated by comma.
+Argument should contain list of expressions-strings pointing at JSON/YAML nodes, acceptable by State's PathFinders, separated by comma.
 
 Examples:
 ```cucumber
-And the JSON response should have nodes "$.data[0].firstName, data[0].lastName, data[1].age"
-And the JSON response should have nodes "id"
+And the "JSON" response should have nodes "$.data[0].firstName, data[0].lastName, data[1].age"
+And the "JSON" response should have nodes "id"
+And the "YAML" response should have nodes "$.users[0], $.users[1]"
 ```
 
-#### ^the JSON node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"$
-This step allows to check last HTTP(s) response JSON node against given value.
+#### ^the "(JSON|YAML)" node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"$
+This step allows to check last HTTP(s) response JSON/YAML node against given value.
 
-First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Second argument `be "(string|int|float|bool)" of` should be one of available data types that you expect.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
 
-Third argument `value "([^"]*)"` should be value of given node. Argument accepts template values.
+Third argument `be "(string|int|float|bool)" of` should be one of available data types that you expect.
+
+Last argument `value "([^"]*)"` should be value of given node. Argument accepts template values.
 
 Examples:
 ```cucumber
-And the JSON node "firstName" should be "string" of value "{{.RANDOM_FIRST_NAME}}"
-And the JSON node "$.lastName" should be "string" of value "{{.RANDOM_LAST_NAME}}"
-And the JSON node "age" should be "int" of value "{{.RANDOM_AGE}}"
-And the JSON node "$.age" should be "int" of value "18"
+And the "JSON" node "firstName" should be "string" of value "{{.RANDOM_FIRST_NAME}}"
+And the "YAML" node "$.lastName" should be "string" of value "{{.RANDOM_LAST_NAME}}"
+And the "JSON" node "age" should be "int" of value "{{.RANDOM_AGE}}"
+And the "JSON" node "$.age" should be "int" of value "18"
 ```
 
-#### ^the JSON node "([^"]*)" should be slice of length "(\d+)"$
-This step allows to check whether given last HTTP(s) response body JSON node is slice of given length
+#### ^the "(JSON|YAML)" node "([^"]*)" should be slice of length "(\d+)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML node is slice of given length.
 
-First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Second argument `of length "(\d+)"` should be non-negative integer.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+
+Third argument `of length "(\d+)"` should be non-negative integer.
 
 Example:
 ```cucumber
-And the JSON node "users" should be slice of length "3"
+And the "JSON" node "users" should be slice of length "3"
+And the "YAML" node "$.users" should be slice of length "3"
 ```
 
-#### ^the JSON node "([^"]*)" should be "(nil|string|int|float|bool|map|slice)"$
-This step allows to check whether given last HTTP(s) response body JSON node has given type.
+#### ^the "(JSON|YAML)" node "([^"]*)" should be "(nil|string|int|float|bool|map|slice)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML node has given type.
 
-First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Second `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+
+Third, `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
 
 Examples:
 ```cucumber
-And the JSON node "users" should be "slice"
-And the JSON node "$.data" should be "nil"
-And the JSON node "data.users[1].description" should be "string"
+And the "JSON" node "users" should be "slice"
+And the "JSON" node "$.data" should be "nil"
+And the "YAML" node "$.data" should be "nil"
+And the "JSON" node "data.users[1].description" should be "string"
 ```
 
-#### ^the JSON node "([^"]*)" should not be "(nil|string|int|float|bool|map|slice)"$
-This step allows to check whether given last HTTP(s) response body JSON node is not of given type.
+#### ^the "(JSON|YAML)" node "([^"]*)" should not be "(nil|string|int|float|bool|map|slice)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML node is not of given type.
 
-First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Second `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+
+Third, `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
 
 Examples:
 ```cucumber
-And the JSON node "users" should not be "int"
-And the JSON node "$.data" should not be "nil"
-And the JSON node "data.users[1].description" should not be "bool"
+And the "JSON" node "users" should not be "int"
+And the "JSON" node "$.data" should not be "nil"
+And the "YAML" node "$.data" should not be "nil"
+And the "JSON" node "data.users[1].description" should not be "bool"
 ```
 
-#### ^the JSON node "([^"]*)" should match regExp "([^"]*)"$
-This step allows to check whether given last HTTP(s) response body JSON node matches given regExp
+#### ^the "(JSON|YAML)" node "([^"]*)" should match regExp "([^"]*)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML node matches given regExp.
 
-First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Second argument `match regExp "([^"]*)"` should be valid [regular expression](https://pkg.go.dev/regexp#pkg-overview).
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+
+Third argument `match regExp "([^"]*)"` should be valid [regular expression](https://pkg.go.dev/regexp#pkg-overview).
 
 Examples:
 ```cucumber
-And the JSON node "lastName" should match regExp "doe-.*"
+And the "JSON" node "lastName" should match regExp "doe-.*"
+And the "YAML" node "$.lastName" should match regExp "doe-.*"
 ```
 
-#### ^the response body should have format "(JSON)"$
-This step allows to check whether given last HTTP(s) response body has given format
+#### ^the response body should have format "(JSON|YAML|plain text)"$
+This step allows to check whether given last HTTP(s) response body has given format.
 
-First argument `format "(JSON)"` should be one of available data formats. Default setup contains only one available format: JSON. This is subject to change in future.
+First argument `format "(JSON|YAML|plain text)"` should be one of available data formats.
 
 Example:
 ```cucumber
 And the response body should have format "JSON"
+And the response body should have format "YAML"
 ```
 
-#### ^the response body should be valid according to JSON schema "([^"]*)"$
-This step allows to check wheter given last HTTP(s) response body is valid according to JSON schema. In tesitng, it is common to do that type of assertions. JSON schema may be used not only in tests, but also in documentation. That kind of step allows to check not only last response body but also helps keep documentation up to date.
+#### ^the response body should be valid according to schema "([^"]*)"$
+This step allows to check wheter given last HTTP(s) response body is valid according to schema. In tesitng, it is common to do that type of assertions. Schema may be used not only in tests, but also in documentation. That kind of step allows to check not only last response body but also helps keep documentation up to date.
 
-Argument `JSON schema "([^"]*)"` may be:
-* full OS path to json schema
-* relative OS path to json schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your json schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
-* full valid URL to JSON schema.
+Argument `schema "([^"]*)"` may be:
+* full OS path to schema
+* relative OS path to schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
+* full valid URL to schema.
 
-Note that at this moment, this argument does not allow to pass template values. So, it can't be for example: `JSON schema "{{.MY_APP_URL}}/schemas/user.json"`
+Note that at this moment, this argument does not allow to pass template values. So, it can't be for example: `schema "{{.MY_APP_URL}}/schemas/user.json"`
 
 Examples:
 ```cucumber
-And the response body should be valid according to JSON schema "/usr/local/schemas/user/get_user.json"
-And the response body should be valid according to JSON schema "user/get_user.json"
-And the response body should be valid according to JSON schema "https://raw.githubusercontent.com/pawelWritesCode/godog-example-setup/main/assets/test_server/doc/schema/user/get_user.json"
+And the response body should be valid according to schema "/usr/local/schemas/user/get_user.json"
+And the response body should be valid according to schema "user/get_user.json"
+And the response body should be valid according to schema "https://raw.githubusercontent.com/pawelWritesCode/godog-example-setup/main/assets/test_server/doc/schema/user/get_user.json"
 ```
 
-#### ^the response body should be valid according to JSON schema:$
-This step allows to check wheter given last HTTP(s) response body is valid according to JSON schema. 
+#### ^the response body should be valid according to schema:$
+This step allows to check wheter given last HTTP(s) response body is valid according to schema. 
 
-The only one argument, should be Docstring with json-schema
+The only one argument, should be Docstring with schema
 
 Example:
 ```cucumber
-And the response body should be valid according to JSON schema:
+And the response body should be valid according to schema:
 """
 {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -494,34 +532,38 @@ And the response body should be valid according to JSON schema:
 """
 ```
 
-#### ^the JSON node "([^"]*)" should be valid according to JSON schema "([^"]*)"$
-This step allows to check whether given JSON node is valid according to provided as reference JSON schema
+#### ^the "(JSON|YAML)" node "([^"]*)" should be valid according to schema "([^"]*)"$
+This step allows to check whether given JSON/YAML node is valid according to provided as reference schema
 
-First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Argument `JSON schema "([^"]*)"` may be:
-* full OS path to json schema
-* relative OS path to json schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your json schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
-* full valid URL to JSON schema.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
 
-Note that at this moment, this argument does not allow to pass template values. So, it can't be for example: `JSON schema "{{.MY_APP_URL}}/schemas/user.json"`
+Argument `schema "([^"]*)"` may be:
+* full OS path to schema
+* relative OS path to schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
+* full valid URL to schema.
+
+Note that at this moment, this argument does not allow to pass template values. So, it can't be for example: `schema "{{.MY_APP_URL}}/schemas/user.json"`
 
 Examples:
 ```cucumber
-And the JSON node "data" should be valid according to JSON schema "v1/data.json"
-And the JSON node "user[0].address" should be valid according to JSON schema "https://www.json-schemas.com/adress.json"
+And the "YAML" node "$.data" should be valid according to schema "v1/data.json"
+And the "JSON" node "user[0].address" should be valid according to schema "https://www.json-schemas.com/adress.json"
 ```
 
-#### ^the JSON node "([^"]*)" should be valid according to JSON schema:
-This step allows to check whether given JSON node is valid according to provided as docstring JSON schema
+#### ^the "(JSON|YAML)" node "([^"]*)" should be valid according to schema:$
+This step allows to check whether given JSON/YAML node is valid according to provided as docstring schema
 
-First argument `node "([^"]*)" should` use State's JSONPathResolver. Default setup allows to use syntax from two different libraries which is described above.
+First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Second argument should be Docstring with json-schema
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+
+Third argument should be Docstring with schema
 
 Examples:
 ```cucumber
-And the JSON node "$.data" should be valid according to JSON schema:
+And the "JSON" node "$.data" should be valid according to schema:
 """
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -566,20 +608,20 @@ Given I save "application/json" as "CONTENT_TYPE_JSON"
 Given I save "Paweł" as "MY_NAME"
 ```
 
-#### ^I save from the last response JSON node "([^"]*)" as "([^"]*)"$
-This steps allows to obtain JSON node from last HTTP(s) response and save it in scenario chace under given key.
+#### ^I save from the last response "(JSON|YAML)" node "([^"]*)" as "([^"]*)"$
+This steps allows to obtain JSON/YAML node from last HTTP(s) response and save it in scenario chace under given key.
 
-First argument `node "([^"]*)" as` should have syntax acceptable by one of json-path libraries:
-* https://github.com/pawelWritesCode/qjson
-* https://github.com/oliveagle/jsonpath
+First argument `the "(JSON|YAML)" node` should be expected data format of response body.
+
+Second argument `response "([^"]*)"` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
 
 Last argument `as "([^"]*)"` allows you to pick name under which picked node value will be saved in scenario cache.
 
 Example:
 ```cucumber
-And I save from the last response JSON node "id" as "USER_ID"
-And I save from the last response JSON node "$.id" as "USER_ID"
-And I save from the last response JSON node "root[0].size" as "TOWN_SIZE"
+And I save from the last response "JSON" node "id" as "USER_ID"
+And I save from the last response "YAML" node "$.id" as "USER_ID"
+And I save from the last response "JSON" node "root[0].size" as "TOWN_SIZE"
 ```
 
 ### Debugging
