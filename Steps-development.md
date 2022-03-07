@@ -24,7 +24,7 @@ Feature: Authentication
     """
     Then the response status code should be 200
     And the response body should have type "JSON"
-    And the JSON response should have node "access_token"
+    And the "JSON" response should have node "access_token"
 ```
 
 Quickly, you realize, that each scenario need to contain that steps. You try to figure out how to minimize amount of steps required in each scenario and you come up with idea of writing equivalent high-level step:
@@ -124,7 +124,7 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 		return err
 	}
 
-	if err = s.TheJSONResponseShouldHaveNode("access_token"); err != nil {
+	if err = s.TheResponseShouldHaveNode("JSON", "access_token"); err != nil {
 		return err
 	}
 }
@@ -162,11 +162,11 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 		return err
 	}
 
-	if err = s.TheJSONResponseShouldHaveNode("access_token"); err != nil {
+	if err = s.TheResponseShouldHaveNode("JSON", "access_token"); err != nil {
 		return err
 	}
 
-	if err = s.ISaveFromTheLastResponseJSONNodeAs("access_token", cacheKey); err != nil {
+	if err = s.ISaveFromTheLastResponseNodeAs("JSON", "access_token", cacheKey); err != nil {
 		return err
 	}
 	
