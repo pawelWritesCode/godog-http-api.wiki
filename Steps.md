@@ -527,12 +527,11 @@ Argument `schema "([^"]*)"` may be:
 * relative OS path to schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
 * full valid URL to schema.
 
-Note that at this moment, this argument does not allow to pass template values. So, it can't be for example: `schema "{{.MY_APP_URL}}/schemas/user.json"`
-
 Examples:
 ```cucumber
 And the response body should be valid according to schema "/usr/local/schemas/user/get_user.json"
 And the response body should be valid according to schema "user/get_user.json"
+And the response body should be valid according to schema "{{.CWD}}/assets/test_server/doc/schema/user/user.json"
 And the response body should be valid according to schema "https://raw.githubusercontent.com/pawelWritesCode/godog-example-setup/main/assets/test_server/doc/schema/user/get_user.json"
 ```
 
@@ -565,8 +564,6 @@ Argument `schema "([^"]*)"` may be:
 * full OS path to schema
 * relative OS path to schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
 * full valid URL to schema.
-
-Note that at this moment, this argument does not allow to pass template values. So, it can't be for example: `schema "{{.MY_APP_URL}}/schemas/user.json"`
 
 Examples:
 ```cucumber
