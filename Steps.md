@@ -37,6 +37,7 @@ case "german":
 		generateWordFunc = s.State.IGenerateARandomRunesInTheRangeToAndSaveItAs("aAäÄ...")
 ```
 and update step definition: `of "(ASCII|UNICODE|polish|english|russian|german)" characters`.
+Subpackage [stringutils](https://github.com/pawelWritesCode/gdutils/blob/master/pkg/stringutils/stringutils.go) holds many pre-defined charsets, you can use any if you want and add it to your step definition.
 
 Last argument `and save it as "([^"]*)"$` allows you to pick name under which generated word will be saved in scenario cache.
 
@@ -218,6 +219,27 @@ Given I set following headers for prepared request "CREATE_USER":
 """
 {
    "Content-Type": "application/json"
+}
+"""
+```
+
+#### ^I set following form for prepared request "([^"]*)":$
+This step allows to set form for prepared request.
+
+First argument `request "([^"]*)"` should be name under which request is saved in scenario cache. For example `request "CREATE_USER"`.
+
+Second argument should be Docstring in YAML or JSON with form fields and their corresponding values. To attach any file, use following syntax: `file://path/to/file` as key value.
+
+Its worth to mention that method automatically sets `Content-Type: multipart/form-data` header with proper boundary. If you want to change
+`Content-Type` header to `application/x-www-form-urlencoded`, afterwards use step for setting headers to overwrite it.
+
+Example:
+```cucumber
+Given I set following form for prepared request "AVATAR_REQUEST":
+"""
+{
+    "name": "{{.RANDOM_AVATAR_NAME}}.gif",
+    "avatar": "file://{{.CWD}}/assets/gifs/hand-pointing-left.gif"
 }
 """
 ```
