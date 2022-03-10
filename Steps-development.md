@@ -1,6 +1,6 @@
 ## Creating custom steps
 
-This repository contains only skeleton with low-level methods for testing JSON API. As you start testing your unique project, most likely you will create new steps matching your business logic. To do so, first, you have to add it in `defs/scenario.go` and later, use it to map it with reg-exp - english sentence in `main_test.go`.
+This repository contains only skeleton with low-level methods for testing JSON/YAML API. As you start testing your unique project, most likely you will create new steps matching your business logic. To do so, first, you have to add it in `defs/scenario.go` and later, use it to map it with reg-exp - english sentence in `main_test.go`.
 
 This setup supports you with adding new steps by exposing internal [State's services](https://github.com/pawelWritesCode/gdutils/blob/master/state.go#L18). 
 
