@@ -9,7 +9,7 @@ Welcome to the godog-example-setup wiki!
 
 There is common myth, that says: _programming is easy, testing is hard_. In the reality, it is usually oposite. However, testing still require some work to do.
 
-Talking about e2e tests, one of mandatory tasks is to find proper tool, which will be used to write e2e tests. 
+Talking about e2e tests, one of mandatory tasks is to find proper tool, which will be used to write them. 
 
 Godog is one of possibilities. It is implementation of [gherkin](https://cucumber.io/docs/gherkin/) syntax in GoLang. Tests following gherkin syntax are easy to read for anyone interested in given topic, because they are like common, well known sentences in some language.
 
