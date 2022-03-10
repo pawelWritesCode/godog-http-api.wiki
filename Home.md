@@ -9,12 +9,12 @@ Welcome to the godog-example-setup wiki!
 
 There is common myth, that says: _programming is easy, testing is hard_. In the reality, it is usually oposite. However, testing still require some work to do.
 
-One of mandatory tasks is to find proper tool, which will be used to write e2e tests. 
+Talking about e2e tests, one of mandatory tasks is to find proper tool, which will be used to write e2e tests. 
 
 Godog is one of possibilities. It is implementation of [gherkin](https://cucumber.io/docs/gherkin/) syntax in GoLang. Tests following gherkin syntax are easy to read for anyone interested in given topic, because they are like common, well known sentences in some language.
 
 If developer finds it useful, first task is to read [godog](https://github.com/cucumber/godog) documentation and understand basic contepts, next it needs to be bootstraped and developed for given purpose. This usually takes time and in the reality is continuous - never ending process.
 
-And that is why this repository exists. It defines folder structure, bootstrap basic components of framework, gives for free over 35 well documented methods for working with HTTP API. On top of that, framework is developed with debugging in mind, to help anyone write reliable tests. Also repository contain binary with example REST API server and tests written for it. 
+And that is why this repository exists. It defines folder structure, bootstrap basic components of framework, gives for free over 35 well documented methods for working with HTTP API over YAML/JSON. On top of that, framework is developed with debugging in mind, to help anyone write reliable tests. Also repository contain binary with example REST API server and tests written for it. 
 
 To understand this repository start with `Overview` and `Project structure` sections. Next move to `Setup` and try to follow steps to get your local copy. Afterwards read `Usage` section, to run tests and prove you can work with them. Finaly, read `Steps` to familiarize yourself with available steps and `Steps development` to understand how to create your own custom steps.
