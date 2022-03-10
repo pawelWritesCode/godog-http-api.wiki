@@ -25,6 +25,7 @@ Feature: Authentication
     Then the response status code should be 200
     And the response body should have type "JSON"
     And the "JSON" response should have node "access_token"
+    And I save from the last response "JSON" node "access_token" as "USER_TOKEN"
 ```
 
 Quickly, you realize, that each scenario need to contain that steps. You try to figure out how to minimize amount of steps required in each scenario and you come up with idea of writing equivalent high-level step:
