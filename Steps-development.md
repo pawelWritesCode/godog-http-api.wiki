@@ -131,8 +131,54 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 }
 ```
 
-Finally, you only need to save `access_token` node:
+Now, you only need to save `access_token` node:
 ```go
+func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
+	email, err := s.State.TemplateEngine.Replace(emailTemplate, s.State.Cache.All())
+	if err != nil {
+		return err
+	}
+
+	password, err := s.State.TemplateEngine.Replace(passwordTemplate, s.State.Cache.All())
+	if err != nil {
+		return err
+	}
+
+	docString := godog.DocString{Content: fmt.Sprintf(`{
+	"body": {
+		"email": "%s",
+		"password": "%s"
+	},
+	headers: {}
+}`, email, password)}
+	if err = s.ISendRequestToWithBodyAndHeaders(http.MethodPost, "{{.MY_APP_URL}}/auth/login", &docString); err != nil {
+		return err
+	}
+
+	if err = s.TheResponseStatusCodeShouldBe(200); err != nil {
+		return err
+	}
+
+	if err = s.TheResponseBodyShouldHaveType("JSON"); err != nil {
+		return err
+	}
+
+	if err = s.TheResponseShouldHaveNode("JSON", "access_token"); err != nil {
+		return err
+	}
+
+	if err = s.ISaveFromTheLastResponseNodeAs("JSON", "access_token", cacheKey); err != nil {
+		return err
+	}
+	
+	return nil
+}
+```
+
+As last step, don't forget to write short description of your method, so other developers will find working with your code a little bit easier.
+
+```go
+// ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs logs in user in my app and save it's access token in provided cacheKey
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
 	email, err := s.State.TemplateEngine.Replace(emailTemplate, s.State.Cache.All())
 	if err != nil {
