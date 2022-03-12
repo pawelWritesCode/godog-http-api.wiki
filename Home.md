@@ -4,6 +4,7 @@ Welcome to the godog-example-setup wiki!
 * [Project structure](https://github.com/pawelWritesCode/godog-example-setup/wiki/Project-structure) - describes folder structure of repository,
 * [Setup](https://github.com/pawelWritesCode/godog-example-setup/wiki/Set-up) - guide how to bootstrap repository on your machine,
 * [Steps](https://github.com/pawelWritesCode/godog-example-setup/wiki/Steps) - describes each available step and how to use it in tests,
+* [Steps debugging](https://github.com/pawelWritesCode/godog-example-setup/wiki/Steps-debugging) - how to debug tests,
 * [Steps development](https://github.com/pawelWritesCode/godog-example-setup/wiki/Steps-development) - how to create your custom steps using internal services,
 * [Usage](https://github.com/pawelWritesCode/godog-example-setup/wiki/Usage) - how to use repository (run tests).
 
@@ -17,4 +18,4 @@ If developer finds it useful, first task is to read [godog](https://github.com/c
 
 And that is why this repository exists. It defines folder structure, bootstrap basic components of framework, gives for free over 35 well documented methods for working with HTTP API over YAML/JSON. On top of that, framework is developed with debugging in mind, to help anyone write reliable tests. Also repository contain binary with example REST API server and tests written for it. 
 
-To understand this repository start with `Overview` and `Project structure` sections. Next move to `Setup` and try to follow steps to get your local copy. Afterwards read `Usage` section, to run tests and prove you can work with them. Finaly, read `Steps` to familiarize yourself with available steps and `Steps development` to understand how to create your own custom steps.
+To understand this repository start with `Overview` and `Project structure` sections. Next move to `Setup` and try to follow steps to get your local copy. Afterwards read `Usage` section, to run tests and prove you can work with them. Finaly, read `Steps` to familiarize yourself with available steps, how to debug them through `Steps debugging` and `Steps development` to understand how to create your own custom steps.
