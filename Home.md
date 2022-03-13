@@ -14,8 +14,8 @@ One of mandatory tasks is to find proper tool, which will be used to write them.
 
 Godog is one of possibilities. It is implementation of [gherkin](https://cucumber.io/docs/gherkin/) syntax in GoLang. Tests following gherkin syntax are easy to read for anyone interested in given topic, because they are like common, well known sentences in some language.
 
-If developer finds it useful, first task is to read [godog](https://github.com/cucumber/godog) documentation and understand basic contepts, next it needs to be bootstraped and developed for given purpose. This usually takes time and in the reality it is continuous - never ending process.
+If developer finds it useful, first task is to read about cucumber syntax and [godog](https://github.com/cucumber/godog) documentation to understand basic contepts. Next, it needs to be bootstraped and developed. This usually takes time and in the reality it is continuous - never ending process.
 
-And that is why this repository exists. It defines folder structure, bootstrap basic components of framework, gives for free over 35 well documented methods for working with HTTP API over YAML/JSON. On top of that, framework is developed with debugging in mind, to help anyone write reliable tests. Also repository contain binary with example REST API server and tests written for it. 
+And that is why this repository exists. It defines folder structure, bootstrap basic components of framework, gives for free over 35 well documented methods for working with HTTP API over YAML/JSON/XML. On top of that, framework is developed with debugging in mind, to help anyone write reliable tests. Also repository contain binary with example API server and tests written for it. 
 
 To understand this repository start with `Overview` and `Project structure` sections. Next move to `Setup` and try to follow steps to get your local copy. Afterwards read `Usage` section, to run tests and prove you can work with them. Finaly, read `Steps` to familiarize yourself with available steps, how to debug them through `Steps debugging` and `Steps development` to understand how to create your own custom steps.
