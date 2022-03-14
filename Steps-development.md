@@ -220,3 +220,264 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 	return nil
 }
 ```
+
+## Utility services
+If you want to create new steps, most probably you would want to use one of utility services available through `State` field
+```go
+// Scenario represents Scenario unit in context of godog framework.
+type Scenario struct {
+	// State is responsible for data flow inside one scenario.
+	State *gdutils.State
+}
+```
+
+All available services are:
+```go
+// State struct represents data shared across one scenario.
+type State struct {
+	// Debugger represents scenario debugger.
+	Debugger debugger.Debugger
+
+	// Cache is storage for scenario data.
+	Cache cache.Cache
+
+	// RequestDoer is service that has ability to send HTTP(s) requests
+	RequestDoer httpctx.RequestDoer
+
+	// TemplateEngine is entity that has ability to work with template values.
+	TemplateEngine template.Engine
+
+	// SchemaValidators holds validators available to validate JSON Schemas.
+	SchemaValidators SchemaValidators
+
+	// PathFinders are entities that has ability to obtain data from different data formats.
+	PathFinders PathFinders
+
+	// Formatters are entities that has ability to deserialize data from one of available formats.
+	Formatters Formatters
+}
+```
+
+### Debugger of type debugger.Debugger
+This service is useful for debugging. It is self aware service with mutate state.
+
+```go
+// Debugger represents debugger.
+type Debugger interface {
+	// Print prints provided info.
+	Print(info string)
+
+	// IsOn tells whether debugging mode is activated.
+	IsOn() bool
+
+	// TurnOn turns on debugging mode.
+	TurnOn()
+
+	// TurnOff turns off debugging mode.
+	TurnOff()
+
+	// Reset resets debugging mode to init state.
+	Reset(isOn bool)
+}
+```
+To replace it with your own implementation use following setter.
+```go
+// SetDebugger sets new debugger for State.
+func (s *State) SetDebugger(d debugger.Debugger)
+```
+
+Some examples of custom debugger may be: 
+- one which do not print to console, but to file
+- one which output is colored
+- one which output may be prefixed or formatted differently
+
+### Cache of type cache.Cache
+This service preserve data between steps in one scenario.
+
+```go
+// Cache is entity that has ability to store/retrieve arbitrary values.
+type Cache interface {
+	// Save preserve provided value under given key.
+	Save(key string, value interface{})
+
+	// GetSaved retrieve value from given key.
+	GetSaved(key string) (interface{}, error)
+
+	// Reset turns cache into init state - clears all entries.
+	Reset()
+
+	// All returns all cache entries.
+	All() map[string]interface{}
+}
+```
+To replace it with your own implementation use following setter.
+```go
+func (s *State) SetCache(c cache.Cache)
+```
+
+Some examples of custom cache may be:
+- one which stores data in database (Redis, mongoDB, any SQL-like)
+- one which logs every saved value for debugging purposes
+
+## RequestDoer of type httpctx.RequestDoer
+This service is responsible for sending HTTP requests.
+
+```go
+// RequestDoer describes ability to make HTTP(s) requests.
+type RequestDoer interface {
+	Do(req *http.Request) (*http.Response, error)
+}
+```
+
+To replace it with your own implementation use following setter:
+```go
+func (s *State) SetRequestDoer(r httpctx.RequestDoer)
+```
+
+Some examples of custom RequestDoer may be:
+- one with custom timeout 
+- one with implemented tracing
+- one with custom http.Transport field
+
+## TemplateEngine of type template.Engine
+This service is responsible for string templating. It allows to inject previously cached/generated data into step's arguments.
+```go
+// Engine is entity that has ability to work with templates.
+type Engine interface {
+	// Replace replaces template values using provided storage.
+	Replace(templateValue string, storage map[string]interface{}) (string, error)
+}
+```
+
+To replace it with your own implementation use following setter:
+```go
+func (s *State) SetTemplateEngine(t template.Engine)
+```
+
+Some examples of custom template engine may be:
+- one which uses different syntax for injecting variables
+- one which logs somewhere injected values
+
+## SchemaValidators of struct type SchemaValidators
+Schema validators are responsible for validating payload against json-schema
+
+```go
+// SchemaValidators is container for JSON schema validators.
+type SchemaValidators struct {
+	// StringValidator represents entity that has ability to validate document against string of containing schema.
+	StringValidator validator.SchemaValidator
+
+	// ReferenceValidator represents entity that has ability to validate document against string with reference
+	// to schema, which may be URL or relative/full OS path for example.
+	ReferenceValidator validator.SchemaValidator
+}
+```
+
+To replace them with your own implementation use following setters:
+```go
+// SetSchemaStringValidator sets new schema StringValidator for State.
+func (s *State) SetSchemaStringValidator(j validator.SchemaValidator) 
+
+// SetSchemaReferenceValidator sets new schema ReferenceValidator for State.
+func (s *State) SetSchemaReferenceValidator(j validator.SchemaValidator) 
+```
+
+Each validator has type 
+```go
+// SchemaValidator describes entity that can validate document against some kind of schema.
+type SchemaValidator interface {
+	// Validate validates document against some kind of schema located in schemaPath.
+	Validate(document, schemaPath string) error
+}
+```
+
+`StringValidator` validates document against provided schema string, `ReferenceValidator` validates document against provided schema as reference (path/url)
+
+Some examples of custom schema validators  may be:
+- one which validates JSON schema of different specyfication than default one
+- one which has ability to accept different type of reference to JSON-schema
+- one which has ability to validate schema in YAML format
+
+## PathFinders of struct type PathFinders
+Those services allows to query response body tree to obtain nodes.
+
+```go
+// PathFinders is container for different data types pathfinders.
+type PathFinders struct {
+	// JSON is entity that has ability to obtain data from bytes in JSON format.
+	JSON pathfinder.PathFinder
+
+	// YAML is entity that has ability to obtain data from bytes in YAML format.
+	YAML pathfinder.PathFinder
+
+	// XML is entity that has ability to obtain data from bytes in XML format.
+	XML pathfinder.PathFinder
+}
+```
+To replace them with your own implementation use following setters:
+```go
+// SetJSONPathFinder sets new JSON pathfinder for State.
+func (s *State) SetJSONPathFinder(r pathfinder.PathFinder)
+
+// SetYAMLPathFinder sets new YAML pathfinder for State.
+func (s *State) SetYAMLPathFinder(r pathfinder.PathFinder)
+
+// SetXMLPathFinder sets new XML pathfinder for State.
+func (s *State) SetXMLPathFinder(r pathfinder.PathFinder)
+```
+
+`JSON` allows to query JSON data
+`YAML` allows to query YAML data
+`XML` allows to query XML data
+
+
+Some examples of custom path finders may be:
+- one that uses different syntax
+- one that allows to work with two different json-path engines at once. (self aware)
+
+## Formatters of struct type Formatters
+Those service are responsible for serialization and deserialization data.
+
+```go
+// Formatters is container for entities that know how to serialize and deserialize data.
+type Formatters struct {
+	// JSON is entity that has ability to serialize and deserialize JSON bytes.
+	JSON formatter.Formatter
+
+	// YAML is entity that has ability to serialize and deserialize YAML bytes.
+	YAML formatter.Formatter
+
+	// XML is entity that has ability to serialize and deserialize XML bytes.
+	XML formatter.Formatter
+}
+```
+
+Each formatter has to implement
+```go
+// Formatter describes ability to serialize and deserialize data
+type Formatter interface {
+	// Deserialize deserializes data on v
+	Deserialize(data []byte, v interface{}) error
+
+	// Serialize serializes v
+	Serialize(v interface{}) ([]byte, error)
+}
+```
+
+To replace them with your own implementation use following setters:
+```go
+// SetJSONFormatter sets new JSON formatter for State.
+func (s *State) SetJSONFormatter(jf formatter.Formatter) 
+
+// SetYAMLFormatter sets new YAML formatter for State.
+func (s *State) SetYAMLFormatter(yd formatter.Formatter)
+
+// SetXMLFormatter sets new XML formatter for State.
+func (s *State) SetXMLFormatter(xf formatter.Formatter)
+```
+
+`JSON` has ability to serialize/deserialize data in JSON format, `YAML` has ability to serialize/deserialize data in YAML format, `XML` has ability to serialize/deserialize data in XML format
+
+
+Some examples of custom formatters may be:
+- one that format with indentation
