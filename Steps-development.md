@@ -319,7 +319,7 @@ Some examples of custom cache may be:
 - one which stores data in database (Redis, mongoDB, any SQL-like)
 - one which logs every saved value for debugging purposes
 
-## RequestDoer of type httpctx.RequestDoer
+### RequestDoer of type httpctx.RequestDoer
 This service is responsible for sending HTTP requests.
 
 ```go
@@ -339,7 +339,7 @@ Some examples of custom RequestDoer may be:
 - one with implemented tracing
 - one with custom http.Transport field
 
-## TemplateEngine of type template.Engine
+### TemplateEngine of type template.Engine
 This service is responsible for string templating. It allows to inject previously cached/generated data into step's arguments.
 ```go
 // Engine is entity that has ability to work with templates.
@@ -358,7 +358,7 @@ Some examples of custom template engine may be:
 - one which uses different syntax for injecting variables
 - one which logs somewhere injected values
 
-## SchemaValidators of struct type SchemaValidators
+### SchemaValidators of struct type SchemaValidators
 Schema validators are responsible for validating payload against json-schema
 
 ```go
@@ -398,7 +398,7 @@ Some examples of custom schema validators  may be:
 - one which has ability to accept different type of reference to JSON-schema
 - one which has ability to validate schema in YAML format
 
-## PathFinders of struct type PathFinders
+### PathFinders of struct type PathFinders
 Those services allows to query response body tree to obtain nodes.
 
 ```go
@@ -435,7 +435,7 @@ Some examples of custom path finders may be:
 - one that uses different syntax
 - one that allows to work with two different json-path engines at once. (self aware)
 
-## Formatters of struct type Formatters
+### Formatters of struct type Formatters
 Those service are responsible for serialization and deserialization data.
 
 ```go
