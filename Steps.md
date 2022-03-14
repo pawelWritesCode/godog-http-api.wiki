@@ -374,6 +374,7 @@ Some steps will accept as arguments "json-path" syntax from following libraries:
 * https://github.com/pawelWritesCode/qjson (JSON)
 * https://github.com/oliveagle/jsonpath (JSON)
 * https://github.com/goccy/go-yaml (YAML)
+* https://github.com/antchfx/xmlquery (XML)
 
 Example of available syntax:
 * `data[0].firstName` or `$.data[0].firstName` to get `abc` from `{"data": [{"firstName": "abc", "lastName": "cdf", age:30}, {...}]}`
