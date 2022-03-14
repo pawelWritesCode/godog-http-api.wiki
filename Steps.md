@@ -1,10 +1,57 @@
 ## This section explains each step and how to use it.
 
+### Table of contents
+1. [data generation](#dataGeneration)
+* [I generate a random bool value and save it as "([^"]*)"](#iGenerateARandomBoolValue)
+* [I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" characters and save it as "([^"]*)"](#iGenerateARandomWord)
+* [I generate a random sentence having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" words and save it as "([^"]*)"](#iGenerateARandomSentence)
+* [I generate a random "(int|float)" in the range from "(\d+)" to "(\d+)" and save it as "([^"]*)"](#iGenerateARandomNumber)
+* [I generate current time and travel "(backward|forward)" "([^"]*)" in time and save it as "([^"]*)"](#iGenerateCurrentTime)
+2. [sending HTTP(s) request](#httpRequest)
+* [I send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" with body and headers:](#iSendRequestToWithBodyAndHeaders)
+* [I prepare new "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" and save it as "([^"]*)"](#iPrepareNewRequest)
+* [I set following headers for prepared request "([^"]*)":](#iSetFollowingHeaders)
+* [I set following form for prepared request "([^"]*)":](#iSetFollowingForm)
+* [I set following cookies for prepared request "([^"]*)":](#iSetFollowingCookies)
+* [I set following body for prepared request "([^"]*)":](#iSetFollowingBody)
+* [I send request "([^"]*)"](#iSendRequest)
+3. [assertions](#assertions)
+* [the response should have header "([^"]*)"](#theResponseShouldHaveHeader)
+* [the response should have header "([^"]*)" of value "([^"]*)"](#theResponseShouldHaveHeaderOfValue)
+* [the response should have cookie "([^"]*)"](#theResponseShouldHaveCookie)
+* [the response should have cookie "([^"]*)" of value "([^"]*)"](#theResponseShouldHaveCookieOfValue)
+* [the response status code should be (\d+)](#theResponseStatusCode)
+* [the "(JSON|YAML|XML)" response should have node "([^"]*)"](#theResponseShouldHaveNode)
+* [the "(JSON|YAML|XML)" response should have nodes "([^"]*)"](#theResponseShouldHaveNodes)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"](#theNodeShouldBeOfValue)
+* [the "(JSON|YAML)" node "([^"]*)" should be "(nil|string|int|float|bool|map|slice)"](#theNodeShouldBe)
+* [the "(JSON|YAML)" node "([^"]*)" should not be "(nil|string|int|float|bool|map|slice)"](#theNodeShouldNotBe)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should be slice of length "(\d+)"](#theNodeShouldBeSlice)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should match regExp "([^"]*)"](#theNodeShouldMatch)
+* [the response body should have format "(JSON|YAML|XML|plain text)"](#theResponseBodyShouldHaveFormat)
+* [the response body should be valid according to schema "([^"]*)"](#theResponseBodyShouldBeValid)
+* [the response body should be valid according to schema:](#theResponseBodyShouldBeValidAccording)
+* [the "(JSON)" node "([^"]*)" should be valid according to schema "([^"]*)"](#theNodeShouldBeValidAccording)
+* [the "(JSON)" node "([^"]*)" should be valid according to schema:](#theNodeShouldBeValidAccordingTo)
+* [time between last request and response should be less than or equal to "([^"]*)"](#timeBetween)
+4. [preserving data](#preservingData)
+* [I save "([^"]*)" as "([^"]*)"](#iSave)
+* [I save from the last response "(JSON|YAML|XML)" node "([^"]*)" as "([^"]*)"](#iSaveFromThe)
+5. [debugging](#debugging)
+* [I stop scenario execution](#iStopScenario)
+* [I print last response body](#iPrint)
+* [I start debug mode](#iStartDebug)
+* [I stop debug mode](#iStopDebug)
+6. [flow control](#flowControl)
+* [I wait "([^"]*)"](#iWait)
+
+<a name="dataGeneration"></a>
 ### Data generation
 Steps from this section allows to generate random data and save it in scenario cache under provided cache key for future use.
 To obtain once saved value, use syntax from [text/template](https://pkg.go.dev/text/template) package. Usually it will look something
 like this: `{{.YOUR-VARIABLE-NAME}}`.
 
+<a name="iGenerateARandomBoolValue"></a>
 #### ^I generate a random bool value and save it as "([^"]*)"$
 This step allows to generate random boolean value and save it in scenario cache.
 
@@ -15,6 +62,7 @@ Example:
 Given I generate a random bool value and save it as "IS_WATER_BOILING"
 ```
 
+<a name="iGenerateARandomWord"></a>
 #### ^I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" characters and save it as "([^"]*)"$
 This step generates random word and save it in scenario cache. First two arguments:
 `from "(\d+)" to "(\d+)" of`
@@ -47,6 +95,7 @@ Given I generate a random word having from "5" to "10" of "russian" characters a
 Given I generate a random word having from "5" to "15" of "UNICODE" characters and save it as "RANDOM_LAST_NAME"
 ```
 
+<a name="iGenerateARandomSentence"></a>
 #### ^I generate a random sentence having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" words and save it as "([^"]*)"$
 This step generates stence and save it in scenario cache. To obtain once saved value, use syntax from [text/template](https://pkg.go.dev/text/template) package. This step is something like lorem-ipsum generator.
 
@@ -62,6 +111,7 @@ Given I generate a random sentence having from "2" to "2" of "english" words and
 Given I generate a random sentence having from "1" to "4" of "polish" words and save it as "RANDOM_DESCRIPTION"
 ```
 
+<a name="iGenerateARandomNumber"></a>
 #### ^I generate a random "(int|float)" in the range from "(\d+)" to "(\d+)" and save it as "([^"]*)"$
 This step generates random number and save it in scenario cache. To obtain once saved value, use syntax from [text/template](https://pkg.go.dev/text/template) package. 
 
@@ -80,6 +130,7 @@ Given I generate a random "int" in the range from "18" to "48" and save it as "R
 Given I generate a random "float" in the range from "35" to "38" and save it as "RANDOM_TEMPERATURE_C"
 ```
 
+<a name="iGenerateCurrentTime"></a>
 #### ^I generate current time and travel "(backward|forward)" "([^"]*)" in time and save it as "([^"]*)"$
 This step allows to generate time object, moved backward/forward in time and save it to scenario cache.
 
@@ -105,6 +156,7 @@ Examples of usage in Docstring (assuming, that time object is saved under `TIME`
 `{{.TIME.Format "2006-01-02"}}`
 ```
 
+<a name="httpRequest"></a>
 ### Sending HTTP(s) requests
 Steps from this section allows to send HTTP(s) request. 
 
@@ -120,6 +172,7 @@ Second, more customisable:
 
 First prepare request with `^I prepare new "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" and save it as "([^"]*)"$`, then set headers if required with step `^I set following headers for prepared request "([^"]*)":$`, next set cookies if required with step `^I set following cookies for prepared request "([^"]*)":$` next set request body with step `^I set following body for prepared request "([^"]*)":$`, finally send request with step `^I send request "([^"]*)"$`.
 
+<a name="iSendRequestToWithBodyAndHeaders"></a>
 #### ^I send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" with body and headers:$
 This steps allows to send HTTP(s) request.
 
@@ -184,6 +237,7 @@ Examples:
     """
 ```
 
+<a name="iPrepareNewRequest"></a>
 #### ^I prepare new "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" and save it as "([^"]*)"
 This step prepares new HTTP(s) request.
 
@@ -198,6 +252,7 @@ Example:
 Given I prepare new "POST" request to "{{.MY_APP_URL}}/users" and save it as "CREATE_USER"
 ```
 
+<a name="iSetFollowingHeaders"></a>
 #### ^I set following headers for prepared request "([^"]*)":$
 This step allows to set headers for previously prepared request
 
@@ -223,6 +278,7 @@ Given I set following headers for prepared request "CREATE_USER":
 """
 ```
 
+<a name="iSetFollowingForm"></a>
 #### ^I set following form for prepared request "([^"]*)":$
 This step allows to set form for prepared request.
 
@@ -244,6 +300,7 @@ Given I set following form for prepared request "AVATAR_REQUEST":
 """
 ```
 
+<a name="iSetFollowingCookies"></a>
 #### ^I set following cookies for prepared request "([^"]*)":$
 This step allows to set cookies for prepared request. 
 
@@ -264,6 +321,7 @@ Given I set following cookies for prepared request "CREATE_USER":
 """
 ```
 
+<a name="iSetFollowingBody"></a>
 #### ^I set following body for prepared request "([^"]*)":$
 This step allows to set request body in any format.
 
@@ -299,6 +357,7 @@ age: {{.RANDOM_AGE}}
 """
 ```
 
+<a name="iSendRequest"></a>
 #### ^I send request "([^"]*)"$
 This step sends previously prepared request. May be used many times for one request.
 
@@ -307,6 +366,7 @@ Example:
 When I send request "CREATE_USER"
 ```
 
+<a name="assertions"></a>
 ### Assertions
 This section contains steps that allow to assert against last HTTP(s) response. 
 
@@ -354,6 +414,7 @@ scenario.State.SetYAMLPathFinder(myPathFinder)
 
 From now on, every method that allows to use json-path to find nodes, will use your implementation.
 
+<a name="theResponseShouldHaveHeader"></a>
 #### ^the response should have header "([^"]*)"$
 This step checks whether last HTTP(s) response has given header. Argument `have header "([^"]*)"` is case sensitive.
 
@@ -362,6 +423,7 @@ Examples:
 And the response should have header "Content-Length"
 ```
 
+<a name="theResponseShouldHaveHeaderOfValue"></a>
 #### ^the response should have header "([^"]*)" of value "([^"]*)"$
 This step checks whether last HTTP(s) response has given header of given value. 
 
@@ -372,6 +434,7 @@ Examples:
 And the response should have header "Content-Type" of value "{{.CONTENT_TYPE_JSON}}; charset=UTF-8"
 ```
 
+<a name="theResponseShouldHaveCookie"></a>
 #### ^the response should have cookie "([^"]*)"$
 This step checks whether last  HTTP(s) response has given cookie.
 
@@ -382,6 +445,7 @@ Examples:
 And the response should have cookie "session_id"
 ```
 
+<a name="theResponseShouldHaveCookieOfValue"></a>
 #### ^the response should have cookie "([^"]*)" of value "([^"]*)"$
 This step checks whether last HTTP(s) response has given cookie of given value.
 
@@ -395,6 +459,7 @@ And the response should have cookie "mobile_format" of value "false"
 And the response should have cookie "user_name" of value "{{.RANDOM_USER_FIRST_NAME}}_{{.RANDOM_USER_LAST_NAME}}"
 ```
 
+<a name="theResponseStatusCode"></a>
 #### ^the response status code should be (\d+)$
 This step checks against last HTTP(s) response [status code](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status).
 
@@ -403,34 +468,39 @@ Examples:
 Then the response status code should be 201
 ```
 
-#### ^the "(JSON|YAML)" response should have node "([^"]*)"$
-This step checks whether last HTTP(s) response body has given JSON/YAML node. Argument use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+<a name="theResponseShouldHaveNode"></a>
+#### ^the "(JSON|YAML|XML)" response should have node "([^"]*)"$
+This step checks whether last HTTP(s) response body has given JSON/YAML/XML node. Argument use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
 
 Examples: 
 ```cucumber
 And the "JSON" response should have node "data[0].firstName"
 And the "JSON" response should have node "$.data[0].firstName"
 And the "YAML" response should have node "$.data[0].firstName"
+And the "XML" response should have node "//data[0]//firstName"
 ```
 
-#### ^the "(JSON|YAML)" response should have nodes "([^"]*)"$
-This step checks whether last HTTP(s) response body has given JSON/YAML nodes.
+<a name="theResponseShouldHaveNodes"></a>
+#### ^the "(JSON|YAML|XML)" response should have nodes "([^"]*)"$
+This step checks whether last HTTP(s) response body has given JSON/YAML/XML nodes.
 
-Argument should contain list of expressions-strings pointing at JSON/YAML nodes, acceptable by State's PathFinders, separated by comma.
+Argument should contain list of expressions-strings pointing at JSON/YAML/XML nodes, acceptable by State's PathFinders, separated by comma.
 
 Examples:
 ```cucumber
 And the "JSON" response should have nodes "$.data[0].firstName, data[0].lastName, data[1].age"
 And the "JSON" response should have nodes "id"
 And the "YAML" response should have nodes "$.users[0], $.users[1]"
+And the "XML" response should have nodes "//id"
 ```
 
-#### ^the "(JSON|YAML)" node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"$
-This step allows to check last HTTP(s) response JSON/YAML node against given value.
+<a name="theNodeShouldBeOfValue"></a>
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"$
+This step allows to check last HTTP(s) response JSON/YAML/XML node against given value.
 
-First argument `the "(JSON|YAML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
 
 Third argument `be "(string|int|float|bool)" of` should be one of available data types that you expect.
 
@@ -442,14 +512,16 @@ And the "JSON" node "firstName" should be "string" of value "{{.RANDOM_FIRST_NAM
 And the "YAML" node "$.lastName" should be "string" of value "{{.RANDOM_LAST_NAME}}"
 And the "JSON" node "age" should be "int" of value "{{.RANDOM_AGE}}"
 And the "JSON" node "$.age" should be "int" of value "18"
+And the "XML" node "//age" should be "int" of value "18"
 ```
 
-#### ^the "(JSON|YAML)" node "([^"]*)" should be slice of length "(\d+)"$
-This step allows to check whether given last HTTP(s) response body JSON/YAML node is slice of given length.
+<a name="theNodeShouldBeSlice"></a>
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should be slice of length "(\d+)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML/XML node is slice of given length.
 
-First argument `the "(JSON|YAML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
 
 Third argument `of length "(\d+)"` should be non-negative integer.
 
@@ -457,8 +529,10 @@ Example:
 ```cucumber
 And the "JSON" node "users" should be slice of length "3"
 And the "YAML" node "$.users" should be slice of length "3"
+And the "XML" node "//users" should be slice of length "3"
 ```
 
+<a name="theNodeShouldBe"></a>
 #### ^the "(JSON|YAML)" node "([^"]*)" should be "(nil|string|int|float|bool|map|slice)"$
 This step allows to check whether given last HTTP(s) response body JSON/YAML node has given type.
 
@@ -476,6 +550,7 @@ And the "YAML" node "$.data" should be "nil"
 And the "JSON" node "data.users[1].description" should be "string"
 ```
 
+<a name="theNodeShouldNotBe"></a>
 #### ^the "(JSON|YAML)" node "([^"]*)" should not be "(nil|string|int|float|bool|map|slice)"$
 This step allows to check whether given last HTTP(s) response body JSON/YAML node is not of given type.
 
@@ -493,12 +568,13 @@ And the "YAML" node "$.data" should not be "nil"
 And the "JSON" node "data.users[1].description" should not be "bool"
 ```
 
-#### ^the "(JSON|YAML)" node "([^"]*)" should match regExp "([^"]*)"$
-This step allows to check whether given last HTTP(s) response body JSON/YAML node matches given regExp.
+<a name="theNodeShouldMatch"></a>
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should match regExp "([^"]*)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML/XML node matches given regExp.
 
-First argument `the "(JSON|YAML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
 
 Third argument `match regExp "([^"]*)"` should be valid [regular expression](https://pkg.go.dev/regexp#pkg-overview).
 
@@ -506,19 +582,23 @@ Examples:
 ```cucumber
 And the "JSON" node "lastName" should match regExp "doe-.*"
 And the "YAML" node "$.lastName" should match regExp "doe-.*"
+And the "XML" node "//lastName" should match regExp "doe-.*"
 ```
 
-#### ^the response body should have format "(JSON|YAML|plain text)"$
+<a name="theResponseBodyShouldHaveFormat"></a>
+#### ^the response body should have format "(JSON|YAML|XML|plain text)"$
 This step allows to check whether given last HTTP(s) response body has given format.
 
-First argument `format "(JSON|YAML|plain text)"` should be one of available data formats.
+First argument `format "(JSON|YAML|XML|plain text)"` should be one of available data formats.
 
 Example:
 ```cucumber
 And the response body should have format "JSON"
 And the response body should have format "YAML"
+And the response body should have format "XML"
 ```
 
+<a name="theResponseBodyShouldBeValid"></a>
 #### ^the response body should be valid according to schema "([^"]*)"$
 This step allows to check wheter given last HTTP(s) response body is valid according to schema. In tesitng, it is common to do that type of assertions. Schema may be used not only in tests, but also in documentation. That kind of step allows to check not only last response body but also helps keep documentation up to date.
 
@@ -535,6 +615,7 @@ And the response body should be valid according to schema "{{.CWD}}/assets/test_
 And the response body should be valid according to schema "https://raw.githubusercontent.com/pawelWritesCode/godog-example-setup/main/assets/test_server/doc/schema/user/get_user.json"
 ```
 
+<a name="theResponseBodyShouldBeValidAccording"></a>
 #### ^the response body should be valid according to schema:$
 This step allows to check wheter given last HTTP(s) response body is valid according to schema. 
 
@@ -553,12 +634,13 @@ And the response body should be valid according to schema:
 """
 ```
 
-#### ^the "(JSON|YAML)" node "([^"]*)" should be valid according to schema "([^"]*)"$
-This step allows to check whether given JSON/YAML node is valid according to provided as reference schema
+<a name="theNodeShouldBeValidAccording"></a>
+#### ^the "(JSON)" node "([^"]*)" should be valid according to schema "([^"]*)"$
+This step allows to check whether given JSON node is valid according to provided as reference schema
 
-First argument `the "(JSON|YAML)" node` should be expected data format of response body.
+First argument `the "(JSON)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON), which are described above.
 
 Argument `schema "([^"]*)"` may be:
 * full OS path to schema
@@ -567,16 +649,16 @@ Argument `schema "([^"]*)"` may be:
 
 Examples:
 ```cucumber
-And the "YAML" node "$.data" should be valid according to schema "v1/data.json"
 And the "JSON" node "user[0].address" should be valid according to schema "https://www.json-schemas.com/adress.json"
 ```
 
-#### ^the "(JSON|YAML)" node "([^"]*)" should be valid according to schema:$
-This step allows to check whether given JSON/YAML node is valid according to provided as docstring schema
+<a name="theNodeShouldBeValidAccordingTo"></a>
+#### ^the "(JSON)" node "([^"]*)" should be valid according to schema:$
+This step allows to check whether given JSON node is valid according to provided as docstring schema
 
-First argument `the "(JSON|YAML)" node` should be expected data format of response body.
+First argument `the "(JSON)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON), which are described above.
 
 Third argument should be Docstring with schema
 
@@ -604,6 +686,7 @@ And the "JSON" node "$.data" should be valid according to schema:
 """
 ```
 
+<a name="timeBetween"></a>
 #### ^time between last request and response should be less than or equal to "([^"]*)"$
 This step allows to make assertions on time between sending HTTP(s) request and receiving response.
 
@@ -615,9 +698,11 @@ And time between last request and response should be less than or equal to "2s"
 And time between last request and response should be less than or equal to "5ms"
 ```
 
+<a name="preservingData"></a>
 ### Preserving data
 Steps from this section allows to save data into scenario cache.
 
+<a name="iSave"></a>
 #### ^I save "([^"]*)" as "([^"]*)"$
 This step allows to save arbitrary data from first argument into scenario cache under any key passed as second argument.
 
@@ -627,12 +712,13 @@ Given I save "application/json" as "CONTENT_TYPE_JSON"
 Given I save "Paweł" as "MY_NAME"
 ```
 
-#### ^I save from the last response "(JSON|YAML)" node "([^"]*)" as "([^"]*)"$
-This steps allows to obtain JSON/YAML node from last HTTP(s) response and save it in scenario chace under given key.
+<a name="iSaveFromThe"></a>
+#### ^I save from the last response "(JSON|YAML|XML)" node "([^"]*)" as "([^"]*)"$
+This steps allows to obtain JSON/YAML/XML node from last HTTP(s) response and save it in scenario chace under given key.
 
-First argument `the "(JSON|YAML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
-Second argument `response "([^"]*)"` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+Second argument `response "([^"]*)"` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
 
 Last argument `as "([^"]*)"` allows you to pick name under which picked node value will be saved in scenario cache.
 
@@ -640,9 +726,11 @@ Example:
 ```cucumber
 And I save from the last response "JSON" node "id" as "USER_ID"
 And I save from the last response "YAML" node "$.id" as "USER_ID"
+And I save from the last response "XML" node "//id" as "USER_ID"
 And I save from the last response "JSON" node "root[0].size" as "TOWN_SIZE"
 ```
 
+<a name="debugging"></a>
 ### Debugging
 Steps from this section allows to debug scenario.
 
@@ -655,6 +743,7 @@ if s.Debugger.IsOn() {
 ```
 where `...` represents some code that usually prints additional info.
 
+<a name="iStopScenario"></a>
 #### ^I stop scenario execution$
 This step stops scenario execution
 
@@ -663,6 +752,7 @@ Example:
 And I stop scenario execution
 ```
 
+<a name="iPrint"></a>
 #### ^I print last response body$
 This step simply prints to console last HTTP(s) response body.
 
@@ -672,6 +762,7 @@ Example:
 Given I print last response body
 ```
 
+<a name="iStartDebug"></a>
 #### ^I start debug mode$
 This step temporarily turns on debugging mode in given scenario. You can think of it as setting `GODOG_DEBUG` to `true` for a while.
 
@@ -681,6 +772,7 @@ Example:
 Given I start debug mode
 ```
 
+<a name="iStopDebug"></a>
 #### ^I stop debug mode$
 This step turns off debugging mode in given scenario. 
 
@@ -690,10 +782,12 @@ Example:
 Given I stop debug mode
 ```
 
+<a name="flowControl"></a>
 ### Flow control
 Steps from this section allows to manipulate flow of scenario.
 
-#### ^I wait "([^"]*)"
+<a name="iWait"></a>
+#### ^I wait "([^"]*)"$
 This step allows to stop scenario execution for some time. Sometimes, if you know, that API does not process your request imidiately, and you want to wait for short amount of time before sending another HTTP(s) request you can do it with this method.
 
 The only one argument, should be string acceptable by [time.ParseDuration](https://pkg.go.dev/time#ParseDuration). 
