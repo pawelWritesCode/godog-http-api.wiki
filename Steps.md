@@ -1,13 +1,13 @@
 ## This section explains each step and how to use it.
 
 ### Table of contents
-1. [data generation](#dataGeneration)
+1. [data generation](#dataGeneration) - steps that allows to generate mostly random data.
 * [I generate a random bool value and save it as "([^"]*)"](#iGenerateARandomBoolValue)
 * [I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" characters and save it as "([^"]*)"](#iGenerateARandomWord)
 * [I generate a random sentence having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" words and save it as "([^"]*)"](#iGenerateARandomSentence)
 * [I generate a random "(int|float)" in the range from "(\d+)" to "(\d+)" and save it as "([^"]*)"](#iGenerateARandomNumber)
 * [I generate current time and travel "(backward|forward)" "([^"]*)" in time and save it as "([^"]*)"](#iGenerateCurrentTime)
-2. [sending HTTP(s) request](#httpRequest)
+2. [sending HTTP(s) request](#httpRequest) - steps that allows to prepare and send HTTP(s) request.
 * [I send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" with body and headers:](#iSendRequestToWithBodyAndHeaders)
 * [I prepare new "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" and save it as "([^"]*)"](#iPrepareNewRequest)
 * [I set following headers for prepared request "([^"]*)":](#iSetFollowingHeaders)
@@ -15,7 +15,7 @@
 * [I set following cookies for prepared request "([^"]*)":](#iSetFollowingCookies)
 * [I set following body for prepared request "([^"]*)":](#iSetFollowingBody)
 * [I send request "([^"]*)"](#iSendRequest)
-3. [assertions](#assertions)
+3. [assertions](#assertions) - steps that allows to assert against last HTTP(s) response.
 * [the response should have header "([^"]*)"](#theResponseShouldHaveHeader)
 * [the response should have header "([^"]*)" of value "([^"]*)"](#theResponseShouldHaveHeaderOfValue)
 * [the response should have cookie "([^"]*)"](#theResponseShouldHaveCookie)
@@ -34,16 +34,16 @@
 * [the "(JSON)" node "([^"]*)" should be valid according to schema "([^"]*)"](#theNodeShouldBeValidAccording)
 * [the "(JSON)" node "([^"]*)" should be valid according to schema:](#theNodeShouldBeValidAccordingTo)
 * [time between last request and response should be less than or equal to "([^"]*)"](#timeBetween)
-4. [preserving data](#preservingData)
+4. [preserving data](#preservingData) -  steps that allows to save data in scenario.
 * [I save "([^"]*)" as "([^"]*)"](#iSave)
 * [I save from the last response "(JSON|YAML|XML)" node "([^"]*)" as "([^"]*)"](#iSaveFromThe)
-5. [debugging](#debugging)
-* [I stop scenario execution](#iStopScenario)
+5. [debugging](#debugging) - steps that helps create tests.
 * [I print last response body](#iPrint)
 * [I start debug mode](#iStartDebug)
 * [I stop debug mode](#iStopDebug)
-6. [flow control](#flowControl)
+6. [flow control](#flowControl) - steps that allows to manipulate scenario.
 * [I wait "([^"]*)"](#iWait)
+* [I stop scenario execution](#iStopScenario)
 
 <a name="dataGeneration"></a>
 ### Data generation
@@ -744,15 +744,6 @@ if s.Debugger.IsOn() {
 ```
 where `...` represents some code that usually prints additional info.
 
-<a name="iStopScenario"></a>
-#### ^I stop scenario execution$
-This step stops scenario execution
-
-Example:
-```cucumber
-And I stop scenario execution
-```
-
 <a name="iPrint"></a>
 #### ^I print last response body$
 This step simply prints to console last HTTP(s) response body.
@@ -798,4 +789,13 @@ Example:
 ```cucumber
 Given I wait "3s"
 Given I wait "20ms"
+```
+
+<a name="iStopScenario"></a>
+#### ^I stop scenario execution$
+This step stops scenario execution
+
+Example:
+```cucumber
+And I stop scenario execution
 ```
