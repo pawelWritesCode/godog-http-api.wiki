@@ -412,7 +412,7 @@ type SchemaValidator interface {
 `StringValidator` validates document against provided schema string, `ReferenceValidator` validates document against provided schema as reference (path/url)
 
 Some examples of custom schema validators  may be:
-- one which validates JSON schema of different specyfication than default one
+- one which validates JSON schema of different specification than default one
 - one which has ability to accept different type of reference to JSON-schema
 - one which has ability to validate schema in YAML format
 
@@ -445,9 +445,9 @@ func (s *State) SetYAMLPathFinder(r pathfinder.PathFinder)
 func (s *State) SetXMLPathFinder(r pathfinder.PathFinder)
 ```
 
-`JSON` allows to query JSON data
-`YAML` allows to query YAML data
-`XML` allows to query XML data
+`JSON` allows to query JSON data,
+`YAML` allows to query YAML data,
+`XML` allows to query XML data.
 
 
 Some examples of custom path finders may be:
