@@ -1,6 +1,18 @@
+## Table of contents
+1. [Creating custom steps](#customSteps)
+2. [Utility services](#utilityServices)
+* [debugger](#debugger) - service responsible for debugging scenario,
+* [cache](#cache) - service responsible for preserving data,
+* [request doer](#requestDoer) - service responsible for sending HTTP(s) requests,
+* [template engine](#templateEngine) - service responsible for templating,
+* [schema validators](#schemaValidators) - services responsible for schema validation,
+* [path finders](#pathFinders) - services responsible for finding nodes in data,
+* [formatters](#formatters) - services responsible for encoding/decoding data.
+
+<a name="customSteps"></a>
 ## Creating custom steps
 
-This repository contains only skeleton with low-level methods for testing JSON/YAML API. As you start testing your unique project, most likely you will create new steps matching your business logic. To do so, first, you have to add it in `defs/scenario.go` and later, use it to map it with reg-exp - english sentence in `main_test.go`.
+This repository contains only skeleton with low-level methods for testing JSON/YAML/XML API. As you start testing your unique project, most likely you will create new steps matching your business logic. To do so, first, you have to add it in `defs/scenario.go` and later, use it to map it with reg-exp - english sentence in `main_test.go`.
 
 This setup supports you with adding new steps by exposing internal [State's services](https://github.com/pawelWritesCode/gdutils/blob/master/state.go#L18). 
 
@@ -221,6 +233,7 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 }
 ```
 
+<a name="utilityServices"></a>
 ## Utility services
 If you want to create new steps, most probably you would want to use one of utility services available through `State` field
 ```go
@@ -258,6 +271,7 @@ type State struct {
 }
 ```
 
+<a name="debugger"></a>
 ### Debugger of type debugger.Debugger
 This service is useful for debugging. It is self aware service with mutate state.
 
@@ -291,6 +305,7 @@ Some examples of custom debugger may be:
 - one which output is colored
 - one which output may be prefixed or formatted differently
 
+<a name="cache"></a>
 ### Cache of type cache.Cache
 This service preserve data between steps in one scenario.
 
@@ -319,6 +334,7 @@ Some examples of custom cache may be:
 - one which stores data in database (Redis, mongoDB, any SQL-like)
 - one which logs every saved value for debugging purposes
 
+<a name="requestDoer"></a>
 ### RequestDoer of type httpctx.RequestDoer
 This service is responsible for sending HTTP requests.
 
@@ -339,6 +355,7 @@ Some examples of custom RequestDoer may be:
 - one with implemented tracing
 - one with custom http.Transport field
 
+<a name="templateEngine"></a>
 ### TemplateEngine of type template.Engine
 This service is responsible for string templating. It allows to inject previously cached/generated data into step's arguments.
 ```go
@@ -358,6 +375,7 @@ Some examples of custom template engine may be:
 - one which uses different syntax for injecting variables
 - one which logs somewhere injected values
 
+<a name="schemaValidators"></a>
 ### SchemaValidators of struct type SchemaValidators
 Schema validators are responsible for validating payload against json-schema
 
@@ -398,6 +416,7 @@ Some examples of custom schema validators  may be:
 - one which has ability to accept different type of reference to JSON-schema
 - one which has ability to validate schema in YAML format
 
+<a name="pathFinders"></a>
 ### PathFinders of struct type PathFinders
 Those services allows to query response body tree to obtain nodes.
 
@@ -435,6 +454,7 @@ Some examples of custom path finders may be:
 - one that uses different syntax
 - one that allows to work with two different json-path engines at once. (self aware)
 
+<a name="formatters"></a>
 ### Formatters of struct type Formatters
 Those service are responsible for serialization and deserialization data.
 
