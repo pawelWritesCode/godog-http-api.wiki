@@ -12,7 +12,7 @@ There is common myth, that says: _programming is easy, testing is hard_. In the 
 
 One of mandatory tasks is to find proper tool, which will be used to write them. 
 
-Godog is one of possibilities. It is implementation of [gherkin](https://cucumber.io/docs/gherkin/) syntax in GoLang. Tests following gherkin syntax are easy to read for anyone interested in given topic, because they are like common, well known sentences in some language.
+Godog is one of possibilities. It is implementation of [gherkin](https://cucumber.io/docs/gherkin/) syntax in GoLang. Tests following gherkin syntax are easy to read for anyone, because they are like common, well known sentences.
 
 If developer finds it useful, first task is to read about cucumber syntax and [godog](https://github.com/cucumber/godog) documentation to understand basic contepts. Next, it needs to be bootstraped and developed. This usually takes time and in the reality it is continuous - never ending process.
 
