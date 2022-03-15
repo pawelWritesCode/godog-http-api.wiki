@@ -21,7 +21,7 @@ go test
 ##### Run **single test** directly by `godog` CLI
 
 ```
-godog features/test_server/create.feature
+godog features/test_server/json/create.feature
 ```
 
 ##### Run tests with parallelization (many at once)
