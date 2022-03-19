@@ -1,6 +1,6 @@
 Writing tests especially in the beggining is not easy. This is why this set-up was developed with debugging in mind.
 
-Service responsible for debugging is `Scenario.State.Debugger`. It implements simple [Debugger interface](https://github.com/pawelWritesCode/gdutils/blob/master/pkg/debugger/debugger.go#L7).
+Service responsible for debugging is `Scenario.APIContext.Debugger`. It implements simple [Debugger interface](https://github.com/pawelWritesCode/gdutils/blob/master/pkg/debugger/debugger.go#L7).
 
 In code, inside methods, it usually looks like this:
 ```go
