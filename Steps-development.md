@@ -14,7 +14,7 @@
 
 This repository contains only skeleton with low-level methods for testing JSON/YAML/XML API. As you start testing your unique project, most likely you will create new steps matching your business logic. To do so, first, you have to add it in `defs/scenario.go` and later, use it to map it with reg-exp - english sentence in `main_test.go`.
 
-This setup supports you with adding new steps by exposing internal [State's services](https://github.com/pawelWritesCode/gdutils/blob/master/state.go#L18). 
+This setup supports you with adding new steps by exposing internal [APIContext's services](https://github.com/pawelWritesCode/gdutils/blob/master/context.go#L18). 
 
 As an example, let's assume, before you can work with your API, you have to log-in user. Most probably, at first, you will write scenario like this:
 ```cucumber
@@ -59,7 +59,7 @@ ctx.Step(`^I log in user with email "([^"]*)" and password "([^"]*)" and save it
 
 At this moment, we have pending step. Now, we need to fulfill method body.
 
-First what you want to do is to use `State.TemplateEngine` service to obtain data from possible template values from first and second argument. Some users want to pass fixed email and password, but some may want to generate data, register user with it and then pass template values of new user. For example:
+First what you want to do is to use `APIContext.TemplateEngine` service to obtain data from possible template values from first and second argument. Some users want to pass fixed email and password, but some may want to generate data, register user with it and then pass template values of new user. For example:
 ```cucumber
 Given I log in user with email "admin@gmail.com" and password "admin123" and ...
 Given I log in user with email "{{.RANDOM_EMAIL}}" and password "{{.RANDOM_PASSWORD}}" and ...
@@ -67,12 +67,12 @@ Given I log in user with email "{{.RANDOM_EMAIL}}" and password "{{.RANDOM_PASSW
 So you have to add following methods to do this task:
 ```go
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
-	email, err := s.State.TemplateEngine.Replace(emailTemplate, s.State.Cache.All())
+	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
 
-	password, err := s.State.TemplateEngine.Replace(passwordTemplate, s.State.Cache.All())
+	password, err := s.APIContext.TemplateEngine.Replace(passwordTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
@@ -82,12 +82,12 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 Next, you need to send HTTP(s) request. To do so, you use already written method:
 ```go
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
-	email, err := s.State.TemplateEngine.Replace(emailTemplate, s.State.Cache.All())
+	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
 
-	password, err := s.State.TemplateEngine.Replace(passwordTemplate, s.State.Cache.All())
+	password, err := s.APIContext.TemplateEngine.Replace(passwordTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
@@ -108,12 +108,12 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 After that, you want to make few assertions:
 ```go
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
-	email, err := s.State.TemplateEngine.Replace(emailTemplate, s.State.Cache.All())
+	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
 
-	password, err := s.State.TemplateEngine.Replace(passwordTemplate, s.State.Cache.All())
+	password, err := s.APIContext.TemplateEngine.Replace(passwordTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
@@ -146,12 +146,12 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 Now, you only need to save `access_token` node:
 ```go
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
-	email, err := s.State.TemplateEngine.Replace(emailTemplate, s.State.Cache.All())
+	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
 
-	password, err := s.State.TemplateEngine.Replace(passwordTemplate, s.State.Cache.All())
+	password, err := s.APIContext.TemplateEngine.Replace(passwordTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
@@ -192,12 +192,12 @@ As last step, don't forget to write short description of your method, so other d
 ```go
 // ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs logs in user in my app and save it's access token in provided cacheKey
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
-	email, err := s.State.TemplateEngine.Replace(emailTemplate, s.State.Cache.All())
+	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
 
-	password, err := s.State.TemplateEngine.Replace(passwordTemplate, s.State.Cache.All())
+	password, err := s.APIContext.TemplateEngine.Replace(passwordTemplate, s.APIContext.Cache.All())
 	if err != nil {
 		return err
 	}
@@ -235,39 +235,42 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 
 <a name="utilityServices"></a>
 ## Utility services
-If you want to create new steps, most probably you would want to use one of utility services available through `State` field
+If you want to create new steps, most probably you would want to use one of utility services available through `APIContext` field
 ```go
-// Scenario represents Scenario unit in context of godog framework.
+// Scenario is entity that contains utility services and holds methods used behind godog steps.
 type Scenario struct {
-	// State is responsible for data flow inside one scenario.
-	State *gdutils.State
+	// APIContext holds utility services and methods for working with HTTP(s) API.
+	APIContext *gdutils.APIContext
 }
 ```
 
 All available services are:
 ```go
-// State struct represents data shared across one scenario.
-type State struct {
-	// Debugger represents scenario debugger.
+// APIContext holds utility services for working with HTTP(s) API.
+type APIContext struct {
+	// Debugger represents debugger.
 	Debugger debugger.Debugger
 
-	// Cache is storage for scenario data.
+	// Cache is storage for data.
 	Cache cache.Cache
 
-	// RequestDoer is service that has ability to send HTTP(s) requests
+	// RequestDoer is service that has ability to send HTTP(s) requests.
 	RequestDoer httpctx.RequestDoer
 
 	// TemplateEngine is entity that has ability to work with template values.
 	TemplateEngine template.Engine
 
-	// SchemaValidators holds validators available to validate JSON Schemas.
+	// SchemaValidators holds validators available to validate data against schemas.
 	SchemaValidators SchemaValidators
 
 	// PathFinders are entities that has ability to obtain data from different data formats.
 	PathFinders PathFinders
 
-	// Formatters are entities that has ability to deserialize data from one of available formats.
+	// Formatters are entities that has ability to format data in particular format.
 	Formatters Formatters
+
+	// fileRecognizer is entity that has ability to recognize file reference.
+	fileRecognizer osutils.FileRecognizer
 }
 ```
 
@@ -297,7 +300,7 @@ type Debugger interface {
 To replace it with your own implementation use following setter.
 ```go
 // SetDebugger sets new debugger for State.
-func (s *State) SetDebugger(d debugger.Debugger)
+func (apiCtx *APIContext) SetDebugger(d debugger.Debugger)
 ```
 
 Some examples of custom debugger may be: 
@@ -327,7 +330,7 @@ type Cache interface {
 ```
 To replace it with your own implementation use following setter.
 ```go
-func (s *State) SetCache(c cache.Cache)
+func (apiCtx *APIContext) SetCache(c cache.Cache)
 ```
 
 Some examples of custom cache may be:
@@ -347,7 +350,7 @@ type RequestDoer interface {
 
 To replace it with your own implementation use following setter:
 ```go
-func (s *State) SetRequestDoer(r httpctx.RequestDoer)
+func (apiCtx *APIContext) SetRequestDoer(r httpctx.RequestDoer)
 ```
 
 Some examples of custom RequestDoer may be:
@@ -368,7 +371,7 @@ type Engine interface {
 
 To replace it with your own implementation use following setter:
 ```go
-func (s *State) SetTemplateEngine(t template.Engine)
+func (apiCtx *APIContext) SetTemplateEngine(t template.Engine)
 ```
 
 Some examples of custom template engine may be:
@@ -393,11 +396,11 @@ type SchemaValidators struct {
 
 To replace them with your own implementation use following setters:
 ```go
-// SetSchemaStringValidator sets new schema StringValidator for State.
-func (s *State) SetSchemaStringValidator(j validator.SchemaValidator) 
+// SetSchemaStringValidator sets new schema StringValidator for APIContext.
+func (apiCtx *APIContext) SetSchemaStringValidator(j validator.SchemaValidator) 
 
-// SetSchemaReferenceValidator sets new schema ReferenceValidator for State.
-func (s *State) SetSchemaReferenceValidator(j validator.SchemaValidator) 
+// SetSchemaReferenceValidator sets new schema ReferenceValidator for APIContext.
+func (apiCtx *APIContext) SetSchemaReferenceValidator(j validator.SchemaValidator) 
 ```
 
 Each validator has type 
@@ -435,14 +438,14 @@ type PathFinders struct {
 ```
 To replace them with your own implementation use following setters:
 ```go
-// SetJSONPathFinder sets new JSON pathfinder for State.
-func (s *State) SetJSONPathFinder(r pathfinder.PathFinder)
+// SetJSONPathFinder sets new JSON pathfinder for APIContext.
+func (apiCtx *APIContext) SetJSONPathFinder(r pathfinder.PathFinder)
 
-// SetYAMLPathFinder sets new YAML pathfinder for State.
-func (s *State) SetYAMLPathFinder(r pathfinder.PathFinder)
+// SetYAMLPathFinder sets new YAML pathfinder for APIContext.
+func (apiCtx *APIContext) SetYAMLPathFinder(r pathfinder.PathFinder)
 
-// SetXMLPathFinder sets new XML pathfinder for State.
-func (s *State) SetXMLPathFinder(r pathfinder.PathFinder)
+// SetXMLPathFinder sets new XML pathfinder for APIContext.
+func (apiCtx *APIContext) SetXMLPathFinder(r pathfinder.PathFinder)
 ```
 
 `JSON` allows to query JSON data,
@@ -486,14 +489,14 @@ type Formatter interface {
 
 To replace them with your own implementation use following setters:
 ```go
-// SetJSONFormatter sets new JSON formatter for State.
-func (s *State) SetJSONFormatter(jf formatter.Formatter) 
+// SetJSONFormatter sets new JSON formatter for APIContext.
+func (apiCtx *APIContext) SetJSONFormatter(jf formatter.Formatter) 
 
-// SetYAMLFormatter sets new YAML formatter for State.
-func (s *State) SetYAMLFormatter(yd formatter.Formatter)
+// SetYAMLFormatter sets new YAML formatter for APIContext.
+func (apiCtx *APIContext) SetYAMLFormatter(yd formatter.Formatter)
 
-// SetXMLFormatter sets new XML formatter for State.
-func (s *State) SetXMLFormatter(xf formatter.Formatter)
+// SetXMLFormatter sets new XML formatter for APIContext.
+func (apiCtx *APIContext) SetXMLFormatter(xf formatter.Formatter)
 ```
 
 `JSON` has ability to serialize/deserialize data in JSON format, `YAML` has ability to serialize/deserialize data in YAML format, `XML` has ability to serialize/deserialize data in XML format
