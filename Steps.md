@@ -82,7 +82,7 @@ Next argument `of "(ASCII|UNICODE|polish|english|russian)" characters` allows to
 If you want to add ability to generate word from your custom charset, see `IGenerateARandomRunesOfLengthWithCharactersAndSaveItAs` method (located in _scenario.go_ file). You have to add another `case` with your charset. You have to add it also to step definition. For example, lets say you want to add ability to generate word from german characters, then - in method, add
 ```
 case "german":
-		generateWordFunc = s.State.IGenerateARandomRunesInTheRangeToAndSaveItAs("aAäÄ...")
+		generateWordFunc = s.APIContext.IGenerateARandomRunesInTheRangeToAndSaveItAs("aAäÄ...")
 ```
 and update step definition: `of "(ASCII|UNICODE|polish|english|russian|german)" characters`.
 Subpackage [stringutils](https://github.com/pawelWritesCode/gdutils/blob/master/pkg/stringutils/stringutils.go) holds many pre-defined charsets, you can use any if you want and add it to your step definition.
@@ -371,8 +371,7 @@ When I send request "CREATE_USER"
 This section contains steps that allow to assert against last HTTP(s) response. 
 
 Some steps will accept as arguments "json-path" syntax from following libraries:
-* https://github.com/pawelWritesCode/qjson (JSON)
-* https://github.com/oliveagle/jsonpath (JSON)
+* https://github.com/pawelWritesCode/qjson or https://github.com/oliveagle/jsonpath (JSON)
 * https://github.com/goccy/go-yaml (YAML)
 * https://github.com/antchfx/xmlquery (XML)
 
@@ -383,34 +382,40 @@ Example of available syntax:
 
 If you would like to use your own(custom) json-path library, then you have to do following:
 
-Notice that State's field `PathFinders` is responsible for finding nodes from last HTTP(s) response body.
+Notice that APIContext's field `PathFinders` is responsible for finding nodes from last HTTP(s) response body.
 ```go
 // PathFinders is container for different data types pathfinders.
 type PathFinders struct {
-	// JSON is entity that has ability to obtain data from bytes in JSON format
+	// JSON is entity that has ability to obtain data from bytes in JSON format.
 	JSON pathfinder.PathFinder
 
-	// YAML is entity that has ability to obtain data from bytes in YAML format
+	// YAML is entity that has ability to obtain data from bytes in YAML format.
 	YAML pathfinder.PathFinder
+
+	// XML is entity that has ability to obtain data from bytes in XML format.
+	XML pathfinder.PathFinder
 }
 ```
 
 To change it, use one of setter method:
 ```go
-// SetJSONPathFinder sets new JSON pathfinder for State
-func (s *State) SetJSONPathFinder(r pathfinder.PathFinder)
+// SetJSONPathFinder sets new JSON pathfinder for APIContext
+func (apiCtx *APIContext) SetJSONPathFinder(r pathfinder.PathFinder)
 
-// SetYAMLPathFinder sets new YAML pathfinder for State
-func (s *State) SetYAMLPathFinder(r pathfinder.PathFinder)
+// SetYAMLPathFinder sets new YAML pathfinder for APIContext
+func (apiCtx *APIContext) SetYAMLPathFinder(r pathfinder.PathFinder)
+
+// SetXMLPathFinder sets new XML pathfinder for APIContext.
+func (apiCtx *APIContext) SetXMLPathFinder(r pathfinder.PathFinder)
 ```
 
 So, you have to create struct, implement on it interface `pathfinder.PathFinder` with your json-path implementation. Then simply add small piece of code into `main_test.go` file in `InitializeScenario` method after `Scenario` initialization:
 ```go
-scenario.State.SetJSONPathFinder(myPathFinder)
+scenario.APIContext.SetJSONPathFinder(myPathFinder)
 ```
 or 
 ```go
-scenario.State.SetYAMLPathFinder(myPathFinder)
+scenario.APIContext.SetYAMLPathFinder(myPathFinder)
 ```
 
 From now on, every method that allows to use json-path to find nodes, will use your implementation.
@@ -471,7 +476,7 @@ Then the response status code should be 201
 
 <a name="theResponseShouldHaveNode"></a>
 #### ^the "(JSON|YAML|XML)" response should have node "([^"]*)"$
-This step checks whether last HTTP(s) response body has given JSON/YAML/XML node. Argument use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
+This step checks whether last HTTP(s) response body has given JSON/YAML/XML node. Argument use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
 
 Examples: 
 ```cucumber
@@ -481,17 +486,19 @@ And the "YAML" response should have node "$.data[0].firstName"
 And the "XML" response should have node "//data[0]//firstName"
 ```
 
+Last argument accepts template values.
+
 <a name="theResponseShouldHaveNodes"></a>
 #### ^the "(JSON|YAML|XML)" response should have nodes "([^"]*)"$
 This step checks whether last HTTP(s) response body has given JSON/YAML/XML nodes.
 
-Argument should contain list of expressions-strings pointing at JSON/YAML/XML nodes, acceptable by State's PathFinders, separated by comma.
+Argument should contain list of expressions-strings pointing at JSON/YAML/XML nodes, acceptable by APIContext's PathFinders, separated by comma. Last argument may also contain template values.
 
 Examples:
 ```cucumber
 And the "JSON" response should have nodes "$.data[0].firstName, data[0].lastName, data[1].age"
 And the "JSON" response should have nodes "id"
-And the "YAML" response should have nodes "$.users[0], $.users[1]"
+And the "YAML" response should have nodes "$.users[{{.USER1_ID}}], $.users[{{.USER2_ID}}]"
 And the "XML" response should have nodes "//id"
 ```
 
@@ -501,7 +508,7 @@ This step allows to check last HTTP(s) response JSON/YAML/XML node against given
 
 First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
 
 Third argument `be "(string|int|float|bool)" of` should be one of available data types that you expect.
 
@@ -511,7 +518,7 @@ Examples:
 ```cucumber
 And the "JSON" node "firstName" should be "string" of value "{{.RANDOM_FIRST_NAME}}"
 And the "YAML" node "$.lastName" should be "string" of value "{{.RANDOM_LAST_NAME}}"
-And the "JSON" node "age" should be "int" of value "{{.RANDOM_AGE}}"
+And the "JSON" node "{{.AGE_KEY}}" should be "int" of value "{{.RANDOM_AGE}}"
 And the "JSON" node "$.age" should be "int" of value "18"
 And the "XML" node "//age" should be "int" of value "18"
 ```
@@ -522,7 +529,7 @@ This step allows to check whether given last HTTP(s) response body JSON/YAML/XML
 
 First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
 
 Third argument `of length "(\d+)"` should be non-negative integer.
 
@@ -539,7 +546,7 @@ This step allows to check whether given last HTTP(s) response body JSON/YAML nod
 
 First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above. Argument accepts template values.
 
 Third, `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
 
@@ -548,7 +555,7 @@ Examples:
 And the "JSON" node "users" should be "slice"
 And the "JSON" node "$.data" should be "nil"
 And the "YAML" node "$.data" should be "nil"
-And the "JSON" node "data.users[1].description" should be "string"
+And the "JSON" node "data.users[{{.USER_ID}}].description" should be "string"
 ```
 
 <a name="theNodeShouldNotBe"></a>
@@ -557,7 +564,7 @@ This step allows to check whether given last HTTP(s) response body JSON/YAML nod
 
 First argument `the "(JSON|YAML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above. Argument accepts template values.
 
 Third, `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
 
@@ -566,7 +573,8 @@ Examples:
 And the "JSON" node "users" should not be "int"
 And the "JSON" node "$.data" should not be "nil"
 And the "YAML" node "$.data" should not be "nil"
-And the "JSON" node "data.users[1].description" should not be "bool"
+And the "JSON" node "data.users[{{.USER_ID}}].description" should not be "bool"
+And the "JSON" node "data.users[0].description" should not be "map"
 ```
 
 <a name="theNodeShouldMatch"></a>
@@ -575,7 +583,7 @@ This step allows to check whether given last HTTP(s) response body JSON/YAML/XML
 
 First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
 
 Third argument `match regExp "([^"]*)"` should be valid [regular expression](https://pkg.go.dev/regexp#pkg-overview).
 
@@ -607,6 +615,7 @@ Argument `schema "([^"]*)"` may be:
 * full OS path to schema
 * relative OS path to schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
 * full valid URL to schema.
+Also this argument accepts template values.
 
 Examples:
 ```cucumber
@@ -620,7 +629,7 @@ And the response body should be valid according to schema "https://raw.githubuse
 #### ^the response body should be valid according to schema:$
 This step allows to check wheter given last HTTP(s) response body is valid according to schema. 
 
-The only one argument, should be Docstring with schema
+The only one argument, should be Docstring with schema and may contain template values.
 
 Example:
 ```cucumber
@@ -641,16 +650,18 @@ This step allows to check whether given JSON node is valid according to provided
 
 First argument `the "(JSON)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON), which are described above.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON), which are described above. Argument accepts template values.
 
 Argument `schema "([^"]*)"` may be:
 * full OS path to schema
 * relative OS path to schema. During default setup, command `make env` creates `.env` file with env variable `GODOG_JSON_SCHEMA_DIR=./assets/test_server/doc/schema`. Let's assume, you keep your schemas in `your-project-root-dir/docs/schemas/` and placed godog-example-setup in `your-project-root-dir/tests/godog/`. Then, you have to change environment variable to: `GODOG_JSON_SCHEMA_DIR=./../../docs/schemas`. From now on, you need to pass relative path as you were in `schemas/` directory.
 * full valid URL to schema.
+Argument also accepts template values
 
 Examples:
 ```cucumber
 And the "JSON" node "user[0].address" should be valid according to schema "https://www.json-schemas.com/adress.json"
+And the "JSON" node "user[{{.USER_ID}}].address" should be valid according to schema "{{.MY_APP_URL}}/adress.json"
 ```
 
 <a name="theNodeShouldBeValidAccordingTo"></a>
@@ -659,9 +670,9 @@ This step allows to check whether given JSON node is valid according to provided
 
 First argument `the "(JSON)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON), which are described above.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON), which are described above. Argument accepts template values.
 
-Third argument should be Docstring with schema
+Third argument should be Docstring with schema. Argument accepts template values.
 
 Examples:
 ```cucumber
@@ -705,7 +716,7 @@ Steps from this section allows to save data into scenario cache.
 
 <a name="iSave"></a>
 #### ^I save "([^"]*)" as "([^"]*)"$
-This step allows to save arbitrary data from first argument into scenario cache under any key passed as second argument.
+This step allows to save arbitrary data from first argument into scenario cache under any key passed as second argument. Argument accepts template values.
 
 Example:
 ```cucumber
@@ -719,7 +730,7 @@ This steps allows to obtain JSON/YAML/XML node from last HTTP(s) response and sa
 
 First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
-Second argument `response "([^"]*)"` use State's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
+Second argument `node "([^"]*)"` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
 
 Last argument `as "([^"]*)"` allows you to pick name under which picked node value will be saved in scenario cache.
 
@@ -729,6 +740,7 @@ And I save from the last response "JSON" node "id" as "USER_ID"
 And I save from the last response "YAML" node "$.id" as "USER_ID"
 And I save from the last response "XML" node "//id" as "USER_ID"
 And I save from the last response "JSON" node "root[0].size" as "TOWN_SIZE"
+And I save from the last response "JSON" node "root[0].{{.SIZE_KEY}}" as "TOWN_SIZE"
 ```
 
 <a name="debugging"></a>
