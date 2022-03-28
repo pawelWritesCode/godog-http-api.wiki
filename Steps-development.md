@@ -268,9 +268,6 @@ type APIContext struct {
 
 	// Formatters are entities that has ability to format data in particular format.
 	Formatters Formatters
-
-	// fileRecognizer is entity that has ability to recognize file reference.
-	fileRecognizer osutils.FileRecognizer
 }
 ```
 
