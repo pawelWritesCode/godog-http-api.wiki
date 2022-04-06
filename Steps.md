@@ -16,19 +16,18 @@
 * [I set following body for prepared request "([^"]*)":](#iSetFollowingBody)
 * [I send request "([^"]*)"](#iSendRequest)
 3. [assertions](#assertions) - steps that allows to assert against last HTTP(s) response.
-* [the response should have header "([^"]*)"](#theResponseShouldHaveHeader)
+* [the response should (not )?have header "([^"]*)"](#theResponseShouldHaveHeader)
 * [the response should have header "([^"]*)" of value "([^"]*)"](#theResponseShouldHaveHeaderOfValue)
-* [the response should have cookie "([^"]*)"](#theResponseShouldHaveCookie)
+* [the response should (not )?have cookie "([^"]*)"](#theResponseShouldHaveCookie)
 * [the response should have cookie "([^"]*)" of value "([^"]*)"](#theResponseShouldHaveCookieOfValue)
-* [the response status code should be (\d+)](#theResponseStatusCode)
-* [the "(JSON|YAML|XML)" response should have node "([^"]*)"](#theResponseShouldHaveNode)
+* [the response status code should (not )?be (\d+)](#theResponseStatusCode)
+* [the "(JSON|YAML|XML)" response should (not )?have node "([^"]*)"](#theResponseShouldHaveNode)
 * [the "(JSON|YAML|XML)" response should have nodes "([^"]*)"](#theResponseShouldHaveNodes)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"](#theNodeShouldBeOfValue)
-* [the "(JSON|YAML)" node "([^"]*)" should be "(nil|string|int|float|bool|map|slice)"](#theNodeShouldBe)
-* [the "(JSON|YAML)" node "([^"]*)" should not be "(nil|string|int|float|bool|map|slice)"](#theNodeShouldNotBe)
-* [the "(JSON|YAML|XML)" node "([^"]*)" should be slice of length "(\d+)"](#theNodeShouldBeSlice)
-* [the "(JSON|YAML|XML)" node "([^"]*)" should match regExp "([^"]*)"](#theNodeShouldMatch)
-* [the response body should have format "(JSON|YAML|XML|plain text)"](#theResponseBodyShouldHaveFormat)
+* [the "(JSON|YAML)" node "([^"]*)" should (not )?be "(nil|string|int|float|bool|map|slice)"](#theNodeShouldBe)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be slice of length "(\d+)"](#theNodeShouldBeSlice)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?match regExp "([^"]*)"](#theNodeShouldMatch)
+* [the response body should (not )?have format "(JSON|YAML|XML|plain text)"](#theResponseBodyShouldHaveFormat)
 * [the response body should be valid according to schema "([^"]*)"](#theResponseBodyShouldBeValid)
 * [the response body should be valid according to schema:](#theResponseBodyShouldBeValidAccording)
 * [the "(JSON)" node "([^"]*)" should be valid according to schema "([^"]*)"](#theNodeShouldBeValidAccording)
@@ -36,6 +35,7 @@
 * [time between last request and response should be less than or equal to "([^"]*)"](#timeBetween)
 4. [preserving data](#preservingData) -  steps that allows to save data in scenario.
 * [I save "([^"]*)" as "([^"]*)"](#iSave)
+* [I save from the last response header "([^"]*)" as "([^"]*)"](#ISaveHeader)
 * [I save from the last response "(JSON|YAML|XML)" node "([^"]*)" as "([^"]*)"](#iSaveFromThe)
 5. [debugging](#debugging) - steps that helps create tests.
 * [I print last response body](#iPrint)
@@ -421,12 +421,13 @@ scenario.APIContext.SetYAMLPathFinder(myPathFinder)
 From now on, every method that allows to use json-path to find nodes, will use your implementation.
 
 <a name="theResponseShouldHaveHeader"></a>
-#### ^the response should have header "([^"]*)"$
-This step checks whether last HTTP(s) response has given header. Argument `have header "([^"]*)"` is case sensitive.
+#### ^the response should (not )?have header "([^"]*)"$
+This step checks whether last HTTP(s) response has/doesn't have given header. Argument `have header "([^"]*)"` is case sensitive.
 
 Examples: 
 ```cucumber
 And the response should have header "Content-Length"
+And the response should not have header "Content-Type"
 ```
 
 <a name="theResponseShouldHaveHeaderOfValue"></a>
@@ -441,14 +442,15 @@ And the response should have header "Content-Type" of value "{{.CONTENT_TYPE_JSO
 ```
 
 <a name="theResponseShouldHaveCookie"></a>
-#### ^the response should have cookie "([^"]*)"$
-This step checks whether last  HTTP(s) response has given cookie.
+#### ^the response should (not )?have cookie "([^"]*)"$
+This step checks whether last  HTTP(s) response has/doesn't have given cookie.
 
 The only one argument `have cookie "([^"]*)"` should be name of cookie.
 
 Examples:
 ```cucumber
 And the response should have cookie "session_id"
+And the response should not have cookie "csrf_token"
 ```
 
 <a name="theResponseShouldHaveCookieOfValue"></a>
@@ -466,22 +468,23 @@ And the response should have cookie "user_name" of value "{{.RANDOM_USER_FIRST_N
 ```
 
 <a name="theResponseStatusCode"></a>
-#### ^the response status code should be (\d+)$
+#### ^the response status code should (not )?be (\d+)$
 This step checks against last HTTP(s) response [status code](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status).
 
 Examples:
 ```cucumber
 Then the response status code should be 201
+But the response status code should not be 200
 ```
 
 <a name="theResponseShouldHaveNode"></a>
-#### ^the "(JSON|YAML|XML)" response should have node "([^"]*)"$
-This step checks whether last HTTP(s) response body has given JSON/YAML/XML node. Argument use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
+#### ^the "(JSON|YAML|XML)" response should (not )?have node "([^"]*)"$
+This step checks whether last HTTP(s) response body has/doesn't have given JSON/YAML/XML node. Argument use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
 
 Examples: 
 ```cucumber
 And the "JSON" response should have node "data[0].firstName"
-And the "JSON" response should have node "$.data[0].firstName"
+But the "JSON" response should not have node "$.data[0].firstName"
 And the "YAML" response should have node "$.data[0].firstName"
 And the "XML" response should have node "//data[0]//firstName"
 ```
@@ -524,8 +527,8 @@ And the "XML" node "//age" should be "int" of value "18"
 ```
 
 <a name="theNodeShouldBeSlice"></a>
-#### ^the "(JSON|YAML|XML)" node "([^"]*)" should be slice of length "(\d+)"$
-This step allows to check whether given last HTTP(s) response body JSON/YAML/XML node is slice of given length.
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be slice of length "(\d+)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML/XML node is/is not slice of given length.
 
 First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
@@ -538,10 +541,11 @@ Example:
 And the "JSON" node "users" should be slice of length "3"
 And the "YAML" node "$.users" should be slice of length "3"
 And the "XML" node "//users" should be slice of length "3"
+But the "XML" node "//users" should not be slice of length "3"
 ```
 
 <a name="theNodeShouldBe"></a>
-#### ^the "(JSON|YAML)" node "([^"]*)" should be "(nil|string|int|float|bool|map|slice)"$
+#### ^the "(JSON|YAML)" node "([^"]*)" should (not )?be "(nil|string|int|float|bool|map|slice)"$
 This step allows to check whether given last HTTP(s) response body JSON/YAML node has given type.
 
 First argument `the "(JSON|YAML)" node` should be expected data format of response body.
@@ -556,20 +560,6 @@ And the "JSON" node "users" should be "slice"
 And the "JSON" node "$.data" should be "nil"
 And the "YAML" node "$.data" should be "nil"
 And the "JSON" node "data.users[{{.USER_ID}}].description" should be "string"
-```
-
-<a name="theNodeShouldNotBe"></a>
-#### ^the "(JSON|YAML)" node "([^"]*)" should not be "(nil|string|int|float|bool|map|slice)"$
-This step allows to check whether given last HTTP(s) response body JSON/YAML node is not of given type.
-
-First argument `the "(JSON|YAML)" node` should be expected data format of response body.
-
-Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above. Argument accepts template values.
-
-Third, `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
-
-Examples:
-```cucumber
 And the "JSON" node "users" should not be "int"
 And the "JSON" node "$.data" should not be "nil"
 And the "YAML" node "$.data" should not be "nil"
@@ -578,8 +568,8 @@ And the "JSON" node "data.users[0].description" should not be "map"
 ```
 
 <a name="theNodeShouldMatch"></a>
-#### ^the "(JSON|YAML|XML)" node "([^"]*)" should match regExp "([^"]*)"$
-This step allows to check whether given last HTTP(s) response body JSON/YAML/XML node matches given regExp.
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should (not )?match regExp "([^"]*)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML/XML node matches/doesn't match given regExp.
 
 First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
@@ -590,20 +580,20 @@ Third argument `match regExp "([^"]*)"` should be valid [regular expression](htt
 Examples:
 ```cucumber
 And the "JSON" node "lastName" should match regExp "doe-.*"
-And the "YAML" node "$.lastName" should match regExp "doe-.*"
+And the "YAML" node "$.lastName" should not match regExp "doe-.*"
 And the "XML" node "//lastName" should match regExp "doe-.*"
 ```
 
 <a name="theResponseBodyShouldHaveFormat"></a>
-#### ^the response body should have format "(JSON|YAML|XML|plain text)"$
-This step allows to check whether given last HTTP(s) response body has given format.
+#### ^the response body should (not )?have format "(JSON|YAML|XML|plain text)"$
+This step allows to check whether given last HTTP(s) response body has/doesn't have given format.
 
 First argument `format "(JSON|YAML|XML|plain text)"` should be one of available data formats.
 
 Example:
 ```cucumber
 And the response body should have format "JSON"
-And the response body should have format "YAML"
+And the response body should not have format "YAML"
 And the response body should have format "XML"
 ```
 
@@ -742,6 +732,14 @@ And I save from the last response "XML" node "//id" as "USER_ID"
 And I save from the last response "JSON" node "root[0].size" as "TOWN_SIZE"
 And I save from the last response "JSON" node "root[0].{{.SIZE_KEY}}" as "TOWN_SIZE"
 ```
+
+<a name="ISaveHeader"></a>
+#### ^I save from the last response header "([^"]*)" as "([^"]*)"$
+This step allows to save given header value from last response.
+
+First argument `header "([^"]*)" as` should be upper case sensitive name of header from last HTTP(s) response.
+
+Last argument `as "([^"]*)"` allows you to pick name under which picked header value will be saved in scenario cache.
 
 <a name="debugging"></a>
 ### Debugging
