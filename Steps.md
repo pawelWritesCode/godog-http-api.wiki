@@ -115,19 +115,32 @@ Given I generate a random sentence having from "1" to "4" of "polish" words and 
 #### ^I generate a random "(int|float)" in the range from "([^"]*)" to "([^"]*)" and save it as "([^"]*)"$
 This step generates random number and save it in scenario cache. To obtain once saved value, use syntax from [text/template](https://pkg.go.dev/text/template) package. 
 
-First argument `random "(int|float)" in` allows to pick type of number. Note, that floats will be presented to two digits after dot. For example: 3.14 or -323,10. This is going to change most probably in future and there will be ability to round it to any place after dot.
+First argument `random "(int|float)" in` allows to pick type of number.
 
-Second argument `from "(\d+)" to "(\d+)" and` allows to pick interval from which number will be generated. At this moment, there is only ability to pass "int" range, for example: `from "1" to "3" and` or `from "-3" to "0" and`, you can't do something like this: `from "3.14" to "9.11" and`.
-Lets assume, you wrote: `from "1" to "3" and`, then if you picked previously:
-* float - you may obtain 2,15 or 1.33, 1.00, 3.00
-* int   - you may obtain 1, 2 or 3
+Second argument `from "([^"]*)" to "([^"]*)" and` allows to pick interval from which number will be generated.
 
 Last argument `and save it as "([^"]*)"$` allows you to pick name under which generated number will be saved in scenario cache.
+
+**Tip**: Later, if you want to use generated float, you can format it using functions from [text/template](https://pkg.go.dev/text/template#hdr-Functions) package, for example
+```cucumber
+    Given I generate a random "float" in the range from "34.5" to "39.4" and save it as "RANDOM_TEMPERATURE_C"
+    When I send "POST" request to "{{.MY_APP_URL}}/data" with body and headers:
+    """
+    {
+        "body": {
+            "temperature": {{printf `%.2f` .RANDOM_TEMPERATURE_C}}
+        },
+        "headers": {
+            "Content-Type": "{{.CONTENT_TYPE_JSON}}"
+        }
+    }
+    """
+```
 
 Examples:
 ```cucumber
 Given I generate a random "int" in the range from "18" to "48" and save it as "RANDOM_AGE"
-Given I generate a random "float" in the range from "35" to "38" and save it as "RANDOM_TEMPERATURE_C"
+Given I generate a random "float" in the range from "35.5" to "38.3" and save it as "RANDOM_TEMPERATURE_C"
 ```
 
 <a name="iGenerateCurrentTime"></a>
