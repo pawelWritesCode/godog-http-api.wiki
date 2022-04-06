@@ -112,7 +112,7 @@ Given I generate a random sentence having from "1" to "4" of "polish" words and 
 ```
 
 <a name="iGenerateARandomNumber"></a>
-#### ^I generate a random "(int|float)" in the range from "(\d+)" to "(\d+)" and save it as "([^"]*)"$
+#### ^I generate a random "(int|float)" in the range from "([^"]*)" to "([^"]*)" and save it as "([^"]*)"$
 This step generates random number and save it in scenario cache. To obtain once saved value, use syntax from [text/template](https://pkg.go.dev/text/template) package. 
 
 First argument `random "(int|float)" in` allows to pick type of number. Note, that floats will be presented to two digits after dot. For example: 3.14 or -323,10. This is going to change most probably in future and there will be ability to round it to any place after dot.
