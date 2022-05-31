@@ -8,9 +8,9 @@ Welcome to the godog-example-setup wiki!
 * [Steps development](https://github.com/pawelWritesCode/godog-example-setup/wiki/Steps-development) - how to create your custom steps using internal services,
 * [Usage](https://github.com/pawelWritesCode/godog-example-setup/wiki/Usage) - how to use repository (run tests).
 
-There is common myth, that says: _programming is easy, testing is hard_. In the reality, it is usually oposite. However, testing still require some work to do.
+Properly coded solution and tests proving it are equally important if we aim for reliable code, that is maintanable, easy to understand and modify.
 
-One of mandatory tasks is to find proper tool, which will be used to write them. 
+One of mandatory tasks to achieve it, is to find proper tool, which will be used to write tests. 
 
 Godog is one of possibilities. It is implementation of [gherkin](https://cucumber.io/docs/gherkin/) syntax in GoLang. Tests following gherkin syntax are easy to read for anyone, because they are like common, well known sentences.
 
