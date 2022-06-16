@@ -20,10 +20,13 @@
 * [the response should have header "([^"]*)" of value "([^"]*)"](#theResponseShouldHaveHeaderOfValue)
 * [the response should (not )?have cookie "([^"]*)"](#theResponseShouldHaveCookie)
 * [the response should have cookie "([^"]*)" of value "([^"]*)"](#theResponseShouldHaveCookieOfValue)
+* [the response cookie  "([^"]*)" should (not )?match regExp "([^"]*)"](#theResponseCookieShouldMatchRegExp)
 * [the response status code should (not )?be (\d+)](#theResponseStatusCode)
 * [the "(JSON|YAML|XML)" response should (not )?have node "([^"]*)"](#theResponseShouldHaveNode)
 * [the "(JSON|YAML|XML)" response should have nodes "([^"]*)"](#theResponseShouldHaveNodes)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" of value "([^"]*)"](#theNodeShouldBeOfValue)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" and contain one of values "([^"]*)"](#theNodeShouldBeOneOfValues)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?contain sub string "([^"]*)](#theNodeShouldContainSubString)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be "(array|bool|boolean|float|int|integer|map|mapping|nil|null|number|object|sequence|scalar|slice|string)"](#theNodeShouldBe)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be slice of length "(\d+)"](#theNodeShouldBeSlice)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?match regExp "([^"]*)"](#theNodeShouldMatch)
@@ -39,6 +42,7 @@
 * [I save from the last response "(JSON|YAML|XML)" node "([^"]*)" as "([^"]*)"](#iSaveFromThe)
 5. [debugging](#debugging) - steps that helps create tests.
 * [I print last response body](#iPrint)
+* [I print cache data](#iPrintCache)
 * [I start debug mode](#iStartDebug)
 * [I stop debug mode](#iStopDebug)
 6. [flow control](#flowControl) - steps that allows to manipulate scenario.
@@ -477,6 +481,19 @@ And the response should have cookie "mobile_format" of value "false"
 And the response should have cookie "user_name" of value "{{.RANDOM_USER_FIRST_NAME}}_{{.RANDOM_USER_LAST_NAME}}"
 ```
 
+<a name="theResponseCookieShouldMatchRegExp"></a>
+#### ^the response cookie  "([^"]*)" should (not )?match regExp "([^"]*)"$
+This step checks whether last HTTP(s) response has given cookie and compares it to provided regExp.
+
+First argument `cookie "([^"]*)" of` should be cookie name.
+
+Second argument `regExp "([^"]*)"` should be valid regular expression acceptable by standard go library.
+
+Examples:
+```cucumber
+And the response cookie  "user_name" should match regExp "john.*"
+```
+
 <a name="theResponseStatusCode"></a>
 #### ^the response status code should (not )?be (\d+)$
 This step checks against last HTTP(s) response [status code](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status).
@@ -534,6 +551,39 @@ And the "YAML" node "$.lastName" should be "scalar" of value "{{.RANDOM_LAST_NAM
 And the "JSON" node "{{.AGE_KEY}}" should be "int" of value "{{.RANDOM_AGE}}"
 And the "JSON" node "$.age" should be "number" of value "18"
 And the "XML" node "//age" should be "int" of value "18"
+```
+
+<a name="theNodeShouldBeOneOfValues"></a>
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" and contain one of values "([^"]*)"$
+This step allows to check last HTTP(s) response `JSON/YAML/XML` node against given set of values.
+
+First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
+
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
+
+Third argument `be "(bool|boolean|float|int|integer|number|scalar|string)" of` should be one of available data types that you expect.
+
+Last argument `"([^"]*)"` should be string containing values separated by comma (,).
+
+Examples:
+```cucumber
+And the "JSON" node "$.age" should be "number" and contain one of values "18, 19, 20"
+```
+
+<a name="theNodeShouldContainSubString"></a>
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should (not )?contain sub string "([^"]*)$
+This step allows to check whether string node value contains/ does not contain provided substring.
+
+First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
+
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
+
+Last argument `sub string "([^"]*)` should be any substring to check against.
+
+Examples:
+```cucumber
+And the "JSON" node "$.lastName" should not contain sub string "smith"
+But the "JSON" node "$.lastName" should contain sub string "doe"
 ```
 
 <a name="theNodeShouldBeSlice"></a>
@@ -772,6 +822,15 @@ Example:
 
 ```cucumber
 Given I print last response body
+```
+
+<a name="iPrintCache"></a>
+#### ^I print cache data$
+This step simply prints current scenario cache data to console.
+
+Example:
+```cucumber
+Given I print cache data
 ```
 
 <a name="iStartDebug"></a>
