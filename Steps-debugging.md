@@ -69,6 +69,11 @@ Given I print last response body
 ```
 It simply prints last response body to console.
 
+Or you may want to see what's in scenario cache. Do it with following:
+```cucumber
+Given I print cache data
+```
+
 Lastly, if your scenario is too long, you may want to stop it half way. To do this, use step:
 ```cucumber
 Given I stop scenario execution
