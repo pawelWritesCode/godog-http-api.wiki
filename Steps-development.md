@@ -7,7 +7,8 @@
 * [template engine](#templateEngine) - service responsible for templating,
 * [schema validators](#schemaValidators) - services responsible for schema validation,
 * [path finders](#pathFinders) - services responsible for finding nodes in data,
-* [formatters](#formatters) - services responsible for encoding/decoding data.
+* [formatters](#formatters) - services responsible for encoding/decoding data,
+* [type mappers](#typeMappers) - services responsible for mapping internal data types onto different data types formats.
 
 <a name="customSteps"></a>
 ## Creating custom steps
@@ -28,8 +29,8 @@ Feature: Authentication
     """
     {
         "body": {
-            "email": "admin@gmail.com",
-            "password": "admin123"
+            "email": "{{.ADMIN_EMAIL}}",
+            "password": "{{.ADMIN_PASSWORD}}"
         },
         "headers": {}
     }
@@ -40,9 +41,25 @@ Feature: Authentication
     And I save from the last response "JSON" node "access_token" as "USER_TOKEN"
 ```
 
-Quickly, you realize, that each scenario need to contain that steps. You try to figure out how to minimize amount of steps required in each scenario and you come up with idea of writing equivalent high-level step:
+Naturally, previously you added environment variables similar to `GODOG_ADMIN_EMAIL` and `GODOG_ADMIN_PASSWORD` into `.env` file and then injected it, into all scenario caches with following directives (`main_test.go`):
+```go
+	ctx.Before(func(ctx context.Context, sc *godog.Scenario) (context.Context, error) {
+		scenario.APIContext.ResetState(isDebug)
+
+		// Here you can define more scenario-scoped values using scenario.APIContext.Cache.Save() method
+		scenario.APIContext.Cache.Save("MY_APP_URL", os.Getenv(envMyAppURL))
+		scenario.APIContext.Cache.Save("CWD", wd) // current working directory - full OS path to this file
+
+                scenario.APIContext.Cache.Save("ADMIN_EMAIL", os.Getenv("GODOG_ADMIN_EMAIL"))
+                scenario.APIContext.Cache.Save("ADMIN_PASSWORD", os.Getenv("GODOG_ADMIN_PASSWORD"))
+
+		return ctx, nil
+	})
+```
+
+Quickly, you realize, that each scenario need to contain above steps. You try to figure out, how to minimize amount of steps required in each scenario and you come up with idea of writing equivalent higher-level step:
 ```cucumber
-Given I log in user with email "admin@gmail.com" and password "admin123" and save its access token in scenario cache as "ADMIN_ACCESS_TOKEN"
+Given I log in user with email "{{.ADMIN_EMAIL}}" and password "{{.ADMIN_PASSWORD}}" and save its access token in scenario cache as "ADMIN_ACCESS_TOKEN"
 ``` 
 
 First, what you should do, is to write placeholder method in `scenario.go`:
@@ -57,14 +74,15 @@ Then, you should map this func to sentence in `main_test.go`:
 ctx.Step(`^I log in user with email "([^"]*)" and password "([^"]*)" and save its access token in scenario cache as "([^"]*)"$`, scenario.ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs)
 ```
 
-At this moment, we have pending step. Now, we need to fulfill method body.
+At this moment, you have pending step. Now, you need to fulfill method's body.
 
-First what you want to do is to use `APIContext.TemplateEngine` service to obtain data from possible template values from first and second argument. Some users want to pass fixed email and password, but some may want to generate data, register user with it and then pass template values of new user. For example:
+First what you want to do is to use `APIContext.TemplateEngine` service to obtain data from template values of first and second step argument. You may want to pass fixed email and password, but also you may want to generate data, register user with it and then pass template values of new user or obtain them from `.env` file like you did above. For example:
 ```cucumber
 Given I log in user with email "admin@gmail.com" and password "admin123" and ...
 Given I log in user with email "{{.RANDOM_EMAIL}}" and password "{{.RANDOM_PASSWORD}}" and ...
+Given I log in user with email "{{.ADMIN_EMAIL}}" and password "{{.ADMIN_PASSWORD}}" and ...
 ``` 
-So you have to add following methods to do this task:
+So you have to add following code to make it happen:
 ```go
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
 	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
@@ -79,7 +97,7 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 }
 ```
 
-Next, you need to send HTTP(s) request. To do so, you use already written method:
+Next, you need to send HTTP(s) request. To do so, you use already written method (_ISendRequestToWithBodyAndHeaders_):
 ```go
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
 	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
@@ -143,52 +161,7 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 }
 ```
 
-Now, you only need to save `access_token` node:
-```go
-func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
-	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
-	if err != nil {
-		return err
-	}
-
-	password, err := s.APIContext.TemplateEngine.Replace(passwordTemplate, s.APIContext.Cache.All())
-	if err != nil {
-		return err
-	}
-
-	docString := godog.DocString{Content: fmt.Sprintf(`{
-	"body": {
-		"email": "%s",
-		"password": "%s"
-	},
-	headers: {}
-}`, email, password)}
-	if err = s.ISendRequestToWithBodyAndHeaders(http.MethodPost, "{{.MY_APP_URL}}/auth/login", &docString); err != nil {
-		return err
-	}
-
-	if err = s.TheResponseStatusCodeShouldBe(200); err != nil {
-		return err
-	}
-
-	if err = s.TheResponseBodyShouldHaveType("JSON"); err != nil {
-		return err
-	}
-
-	if err = s.TheResponseShouldHaveNode("JSON", "access_token"); err != nil {
-		return err
-	}
-
-	if err = s.ISaveFromTheLastResponseNodeAs("JSON", "access_token", cacheKey); err != nil {
-		return err
-	}
-	
-	return nil
-}
-```
-
-As last step, don't forget to write short description of your method, so other developers will find working with your code a little bit easier.
-
+Now, you only need to save `access_token` node and add short step documentation, to help others and future yourself work with that step:
 ```go
 // ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs logs in user in my app and save it's access token in provided cacheKey
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
@@ -268,6 +241,9 @@ type APIContext struct {
 
 	// Formatters are entities that has ability to format data in particular format.
 	Formatters Formatters
+
+	// TypeMappers are entities that has ability to map underlying data type into different format data type.
+	TypeMappers TypeMappers
 }
 ```
 
@@ -501,3 +477,48 @@ func (apiCtx *APIContext) SetXMLFormatter(xf formatter.Formatter)
 
 Some examples of custom formatters may be:
 - one that format with indentation
+
+<a name="typeMappers"></a>
+### TypeMappers of struct type TypeMappers
+Those services are responsible for mapping internal data structures onto different formats data types.
+
+```go
+// TypeMappers is container for different data format mappers
+type TypeMappers struct {
+	// JSON is entity that has ability to map underlying data type into JSON data type
+	JSON types.Mapper
+
+	// YAML is entity that has ability to map underlying data type into YAML data type
+	YAML types.Mapper
+
+	// GO is entity that has ability to map underlying data type into GO-like data type
+	GO types.Mapper
+}
+```
+
+Each mapper has to implement following interface:
+```go
+// Mapper is entity that has ability to map data's type into corresponding DataType of given format.
+type Mapper interface {
+	// Map maps data type.
+	Map(data any) DataType
+}
+```
+
+To replace them with your own implementation use following setters:
+```go
+// SetJSONTypeMapper sets new type mapper for JSON.
+func (apiCtx *APIContext) SetJSONTypeMapper(c types.Mapper) {
+	apiCtx.TypeMappers.JSON = c
+}
+
+// SetYAMLTypeMapper sets new type mapper for YAML.
+func (apiCtx *APIContext) SetYAMLTypeMapper(c types.Mapper) {
+	apiCtx.TypeMappers.YAML = c
+}
+
+// SetGoTypeMapper sets new type mapper for Go.
+func (apiCtx *APIContext) SetGoTypeMapper(c types.Mapper) {
+	apiCtx.TypeMappers.GO = c
+}
+```
