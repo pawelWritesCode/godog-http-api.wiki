@@ -3,8 +3,8 @@
 ### Table of contents
 1. [data generation](#dataGeneration) - steps that allows to generate mostly random data.
 * [I generate a random bool value and save it as "([^"]*)"](#iGenerateARandomBoolValue)
-* [I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" characters and save it as "([^"]*)"](#iGenerateARandomWord)
-* [I generate a random sentence having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" words and save it as "([^"]*)"](#iGenerateARandomSentence)
+* [I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian|japanese|emoji)" characters and save it as "([^"]*)"](#iGenerateARandomWord)
+* [I generate a random sentence having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian|japanese|emoji)" words and save it as "([^"]*)"](#iGenerateARandomSentence)
 * [I generate a random "(int|float)" in the range from "(\d+)" to "(\d+)" and save it as "([^"]*)"](#iGenerateARandomNumber)
 * [I generate current time and travel "(backward|forward)" "([^"]*)" in time and save it as "([^"]*)"](#iGenerateCurrentTime)
 2. [sending HTTP(s) request](#httpRequest) - steps that allows to prepare and send HTTP(s) request.
@@ -23,8 +23,8 @@
 * [the response status code should (not )?be (\d+)](#theResponseStatusCode)
 * [the "(JSON|YAML|XML)" response should (not )?have node "([^"]*)"](#theResponseShouldHaveNode)
 * [the "(JSON|YAML|XML)" response should have nodes "([^"]*)"](#theResponseShouldHaveNodes)
-* [the "(JSON|YAML|XML)" node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"](#theNodeShouldBeOfValue)
-* [the "(JSON|YAML)" node "([^"]*)" should (not )?be "(nil|string|int|float|bool|map|slice)"](#theNodeShouldBe)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" of value "([^"]*)"](#theNodeShouldBeOfValue)
+* [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be "(array|bool|boolean|float|int|integer|map|mapping|nil|null|number|object|sequence|scalar|slice|string)"](#theNodeShouldBe)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be slice of length "(\d+)"](#theNodeShouldBeSlice)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?match regExp "([^"]*)"](#theNodeShouldMatch)
 * [the response body should (not )?have format "(JSON|YAML|XML|plain text)"](#theResponseBodyShouldHaveFormat)
@@ -63,7 +63,7 @@ Given I generate a random bool value and save it as "IS_WATER_BOILING"
 ```
 
 <a name="iGenerateARandomWord"></a>
-#### ^I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" characters and save it as "([^"]*)"$
+#### ^I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian|japanese|emoji)" characters and save it as "([^"]*)"$
 This step generates random word and save it in scenario cache. First two arguments:
 `from "(\d+)" to "(\d+)" of`
 allows to set length of the word. For example, 
@@ -72,12 +72,14 @@ will generate word having between 2 and 4 characters. If you want to generate wo
 `from "4" to "4" of`
 This will generate word having 4 characters.
 
-Next argument `of "(ASCII|UNICODE|polish|english|russian)" characters` allows to pick charset from which word will be generated. At the moment of writing this guide, there are only few available:
+Next argument `of "(ASCII|UNICODE|polish|english|russian|japanese|emoji)" characters` allows to pick charset from which word will be generated. At the moment of writing this guide, there are only few available:
 * ASCII - basic set of [characters](https://www.w3schools.com/charsets/ref_html_ascii.asp) like: a, b
 * UNICODE - contains multi byte [characters](https://en.wikipedia.org/wiki/List_of_Unicode_characters) like: a, b, ą, ⚔, 🐞
 * polish - characters that exist in [polish alphabet](https://pl.wikipedia.org/wiki/Alfabet_polski)
 * english - characters that exist in english alphabet
 * russian - characters that exist in russian alphabet
+* japanese - characters that exist in japanese alphabet
+* emoji - small subset of emojis
 
 If you want to add ability to generate word from your custom charset, see `IGenerateARandomRunesOfLengthWithCharactersAndSaveItAs` method (located in _scenario.go_ file). You have to add another `case` with your charset. You have to add it also to step definition. For example, lets say you want to add ability to generate word from german characters, then - in method, add
 ```
@@ -96,14 +98,14 @@ Given I generate a random word having from "5" to "15" of "UNICODE" characters a
 ```
 
 <a name="iGenerateARandomSentence"></a>
-#### ^I generate a random sentence having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian)" words and save it as "([^"]*)"$
+#### ^I generate a random sentence having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian|japanese|emoji)" words and save it as "([^"]*)"$
 This step generates stence and save it in scenario cache. To obtain once saved value, use syntax from [text/template](https://pkg.go.dev/text/template) package. This step is something like lorem-ipsum generator.
 
 Similary like previously, first two arguments `from "(\d+)" to "(\d+)" of` allows to pick length of sentence. Each word is defined to have between 3 and 10 characters. You can change it, by passing another values to step's definition method in `main_test.go`:
 ```
 scenario.IGenerateARandomSentenceInTheRangeFromToWordsAndSaveItAs(3, 10)
 ```
-Again, argument `of "(ASCII|UNICODE|polish|english|russian)" words` tells charset from which word will be generated. Last argument `save it as "([^"]*)"$` allows to pick name under which randomly generated sentence will be saved in scenario cache.
+Again, argument `of "(ASCII|UNICODE|polish|english|russian|japanese|emoji)" words` tells charset from which word will be generated. Last argument `save it as "([^"]*)"$` allows to pick name under which randomly generated sentence will be saved in scenario cache.
 
 Examples:
 ```cucumber
@@ -384,14 +386,9 @@ When I send request "CREATE_USER"
 This section contains steps that allow to assert against last HTTP(s) response. 
 
 Some steps will accept as arguments "json-path" syntax from following libraries:
-* https://github.com/pawelWritesCode/qjson or https://github.com/oliveagle/jsonpath (JSON)
+* https://github.com/tidwall/gjson or https://github.com/oliveagle/jsonpath (JSON)
 * https://github.com/goccy/go-yaml (YAML)
 * https://github.com/antchfx/xmlquery (XML)
-
-Example of available syntax:
-* `data[0].firstName` or `$.data[0].firstName` to get `abc` from `{"data": [{"firstName": "abc", "lastName": "cdf", age:30}, {...}]}`
-* `root[1].size` to get `20000` from `[{"name": "Lublin", "size": 10000}, {"name": "Warsaw", "size": 20000}]`
-* `firstName` or `$.firstName ` to get `abc` from `{"firstName": "abc", "lastName": "cdf", age:30}`
 
 If you would like to use your own(custom) json-path library, then you have to do following:
 
@@ -496,7 +493,7 @@ This step checks whether last HTTP(s) response body has/doesn't have given JSON/
 
 Examples: 
 ```cucumber
-And the "JSON" response should have node "data[0].firstName"
+And the "JSON" response should have node "data.0.firstName"
 But the "JSON" response should not have node "$.data[0].firstName"
 And the "YAML" response should have node "$.data[0].firstName"
 And the "XML" response should have node "//data[0]//firstName"
@@ -512,30 +509,30 @@ Argument should contain list of expressions-strings pointing at JSON/YAML/XML no
 
 Examples:
 ```cucumber
-And the "JSON" response should have nodes "$.data[0].firstName, data[0].lastName, data[1].age"
+And the "JSON" response should have nodes "$.data[0].firstName, data.0.lastName, data.1.age"
 And the "JSON" response should have nodes "id"
 And the "YAML" response should have nodes "$.users[{{.USER1_ID}}], $.users[{{.USER2_ID}}]"
 And the "XML" response should have nodes "//id"
 ```
 
 <a name="theNodeShouldBeOfValue"></a>
-#### ^the "(JSON|YAML|XML)" node "([^"]*)" should be "(string|int|float|bool)" of value "([^"]*)"$
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" of value "([^"]*)"$
 This step allows to check last HTTP(s) response JSON/YAML/XML node against given value.
 
 First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
 Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
 
-Third argument `be "(string|int|float|bool)" of` should be one of available data types that you expect.
+Third argument `be "(bool|boolean|float|int|integer|number|scalar|string)" of` should be one of available data types that you expect.
 
 Last argument `value "([^"]*)"` should be value of given node. Argument accepts template values.
 
 Examples:
 ```cucumber
 And the "JSON" node "firstName" should be "string" of value "{{.RANDOM_FIRST_NAME}}"
-And the "YAML" node "$.lastName" should be "string" of value "{{.RANDOM_LAST_NAME}}"
+And the "YAML" node "$.lastName" should be "scalar" of value "{{.RANDOM_LAST_NAME}}"
 And the "JSON" node "{{.AGE_KEY}}" should be "int" of value "{{.RANDOM_AGE}}"
-And the "JSON" node "$.age" should be "int" of value "18"
+And the "JSON" node "$.age" should be "number" of value "18"
 And the "XML" node "//age" should be "int" of value "18"
 ```
 
@@ -558,26 +555,26 @@ But the "XML" node "//users" should not be slice of length "3"
 ```
 
 <a name="theNodeShouldBe"></a>
-#### ^the "(JSON|YAML)" node "([^"]*)" should (not )?be "(nil|string|int|float|bool|map|slice)"$
+#### ^the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be "(array|bool|boolean|float|int|integer|map|mapping|nil|null|number|object|sequence|scalar|slice|string)"$
 This step allows to check whether given last HTTP(s) response body JSON/YAML node has given type.
 
-First argument `the "(JSON|YAML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
 
 Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML, which are described above. Argument accepts template values.
 
-Third, `be "(nil|string|int|float|bool|map|slice)"` should be one of predefined types.
+Third, `be "(array|bool|boolean|float|int|integer|map|mapping|nil|null|number|object|sequence|scalar|slice|string)"` should be one of predefined types.
 
 Examples:
 ```cucumber
 And the "JSON" node "users" should be "slice"
 And the "JSON" node "$.data" should be "nil"
 And the "YAML" node "$.data" should be "nil"
-And the "JSON" node "data.users[{{.USER_ID}}].description" should be "string"
+And the "JSON" node "data.users.{{.USER_ID}}.description" should be "string"
 And the "JSON" node "users" should not be "int"
-And the "JSON" node "$.data" should not be "nil"
+And the "JSON" node "$.data" should not be "null"
 And the "YAML" node "$.data" should not be "nil"
-And the "JSON" node "data.users[{{.USER_ID}}].description" should not be "bool"
-And the "JSON" node "data.users[0].description" should not be "map"
+And the "JSON" node "data.users.{{.USER_ID}}.description" should not be "bool"
+And the "JSON" node "data.users.0.description" should not be "map"
 ```
 
 <a name="theNodeShouldMatch"></a>
@@ -742,8 +739,8 @@ Example:
 And I save from the last response "JSON" node "id" as "USER_ID"
 And I save from the last response "YAML" node "$.id" as "USER_ID"
 And I save from the last response "XML" node "//id" as "USER_ID"
-And I save from the last response "JSON" node "root[0].size" as "TOWN_SIZE"
-And I save from the last response "JSON" node "root[0].{{.SIZE_KEY}}" as "TOWN_SIZE"
+And I save from the last response "JSON" node "@this.size" as "TOWN_SIZE"
+And I save from the last response "JSON" node "@this.{{.SIZE_KEY}}" as "TOWN_SIZE"
 ```
 
 <a name="ISaveHeader"></a>
