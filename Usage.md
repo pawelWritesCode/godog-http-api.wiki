@@ -9,7 +9,7 @@ Following commands run from local terminal in main project directory:
 ##### Running **all tests** directly by `godog` CLI
 
 ```
-godog
+godog run
 ```
 
 ##### Running **all tests** using **go** binary
@@ -21,13 +21,13 @@ go test
 ##### Run **single test** directly by `godog` CLI
 
 ```
-godog features/test_server/json/create.feature
+godog run features/test_server/json/create.feature
 ```
 
 ##### Run tests with parallelization (many at once)
 
 ```
-godog --concurrency=X --format=progress
+godog run --concurrency=X --format=progress
 ```
 where X is level of concurrency (int)
 
