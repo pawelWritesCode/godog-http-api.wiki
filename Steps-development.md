@@ -13,7 +13,7 @@
 <a name="customSteps"></a>
 ## Creating custom steps
 
-This repository contains only skeleton with low-level methods for testing JSON/YAML/XML API. As you start testing your unique project, most likely you will create new steps matching your business logic. To do so, first, you have to add it in `defs/scenario.go` and later, use it to map it with reg-exp - english sentence in `main_test.go`.
+This repository contains only skeleton with low-level methods for testing JSON/YAML/XML/HTML/plain text API. As you start testing your unique project, most likely you will create new steps matching your business logic. To do so, first, you have to add it in `defs/scenario.go` and later, use it to map it with reg-exp - english sentence in `main_test.go`.
 
 This setup supports you with adding new steps by exposing internal [APIContext's services](https://github.com/pawelWritesCode/gdutils/blob/master/context.go#L18). 
 
@@ -164,6 +164,7 @@ func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenario
 Now, you only need to save `access_token` node and add short step documentation, to help others and future yourself work with that step:
 ```go
 // ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs logs in user in my app and save it's access token in provided cacheKey
+// internally method relies upon MY_APP_URL cache key.
 func (s *Scenario) ILogInUserWithEmailAndPasswordAndSaveItsAccessTokenInScenarioCacheAs(emailTemplate, passwordTemplate, cacheKey string) error {
 	email, err := s.APIContext.TemplateEngine.Replace(emailTemplate, s.APIContext.Cache.All())
 	if err != nil {
@@ -407,6 +408,9 @@ type PathFinders struct {
 
 	// XML is entity that has ability to obtain data from bytes in XML format.
 	XML pathfinder.PathFinder
+
+	// HTML is entity that has ability to obtain data from bytes in HTML format.
+	HTML pathfinder.PathFinder
 }
 ```
 To replace them with your own implementation use following setters:
@@ -419,16 +423,20 @@ func (apiCtx *APIContext) SetYAMLPathFinder(r pathfinder.PathFinder)
 
 // SetXMLPathFinder sets new XML pathfinder for APIContext.
 func (apiCtx *APIContext) SetXMLPathFinder(r pathfinder.PathFinder)
+
+// SetHTMLPathFinder sets new HTML pathfinder for APIContext.
+func (apiCtx *APIContext) SetHTMLPathFinder(r pathfinder.PathFinder)
 ```
 
-`JSON` allows to query JSON data,
-`YAML` allows to query YAML data,
-`XML` allows to query XML data.
+`JSON` allows to query JSON nodes,
+`YAML` allows to query YAML nodes,
+`XML` allows to query XML nodes,
+`HTML` allows to query HTML nodes.
 
 
 Some examples of custom path finders may be:
 - one that uses different syntax
-- one that allows to work with two different json-path engines at once. (self aware)
+- one that allows to work with many different json-path engines at once. (self aware)
 
 <a name="formatters"></a>
 ### Formatters of struct type Formatters
