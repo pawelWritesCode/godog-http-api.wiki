@@ -12,8 +12,8 @@ if s.Debugger.IsOn() {
 Whenever you write your own custom methods, add similar code to provide additional info while working with turned on debugging mode.
 
 If you want to debug scenario, first thing you want to do is to selectively run feature. The easiest way is to run feature by its OS path:
-```
-godog features/path/to/your/feature.feature
+```shell
+godog run features/path/to/your/feature.feature
 ```
 
 If you have to run only one scenario, the best way is to add tag over it:
@@ -23,8 +23,8 @@ Scenario: Successfully send avatar
 ```
 
 and then run it with following command:
-```
-godog --tags=wip
+``` shell
+godog run --tags=wip
 ```
 
 Debugging mode may be turned on in two ways:
@@ -59,9 +59,9 @@ When I send request "CREATE_USER"                                               
 Given I stop debug mode  
 ```
 
-As you see, debugging mode, for sending HTTP(s) request step, shows CURL that is send to server and response body from this request. You can use this CURL to examine, whether your request was composed properly, you can use this CURL to play on-site and you see imidiately server response for this request.
+As you see, debugging mode, for sending HTTP(s) request step shows CURL that is send to server and response body from this request. You can use this CURL to examine, whether your request was composed properly or play on-site also you see server response for this request.
 
-Its worth to mention, that you may run whole test regression (all tests) and output will be as usuall, with additional ouptput from debugger just for that step.
+Its worth to mention, that you may run whole test regression (all tests) and output will be normal, but with additional lines from debugger just for that step.
 
 Another thing, you may want to use is step:
 ```cucumber
