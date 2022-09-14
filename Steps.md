@@ -5,7 +5,7 @@
 * [I generate a random bool value and save it as "([^"]*)"](#iGenerateARandomBoolValue)
 * [I generate a random word having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian|japanese|emoji)" characters and save it as "([^"]*)"](#iGenerateARandomWord)
 * [I generate a random sentence having from "(\d+)" to "(\d+)" of "(ASCII|UNICODE|polish|english|russian|japanese|emoji)" words and save it as "([^"]*)"](#iGenerateARandomSentence)
-* [I generate a random "(int|float)" in the range from "(\d+)" to "(\d+)" and save it as "([^"]*)"](#iGenerateARandomNumber)
+* [I generate a random "(int|float)" in the range from "([^"]*)" to "([^"]*)" and save it as "([^"]*)"](#iGenerateARandomNumber)
 * [I generate current time and travel "(backward|forward)" "([^"]*)" in time and save it as "([^"]*)"](#iGenerateCurrentTime)
 2. [sending HTTP(s) request](#httpRequest) - steps that allows to prepare and send HTTP(s) request.
 * [I send "(GET|POST|PUT|PATCH|DELETE|HEAD)" request to "([^"]*)" with body and headers:](#iSendRequestToWithBodyAndHeaders)
@@ -22,15 +22,15 @@
 * [the response should have cookie "([^"]*)" of value "([^"]*)"](#theResponseShouldHaveCookieOfValue)
 * [the response cookie  "([^"]*)" should (not )?match regExp "([^"]*)"](#theResponseCookieShouldMatchRegExp)
 * [the response status code should (not )?be (\d+)](#theResponseStatusCode)
-* [the "(JSON|YAML|XML)" response should (not )?have node "([^"]*)"](#theResponseShouldHaveNode)
-* [the "(JSON|YAML|XML)" response should have nodes "([^"]*)"](#theResponseShouldHaveNodes)
-* [the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" of value "([^"]*)"](#theNodeShouldBeOfValue)
-* [the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" and contain one of values "([^"]*)"](#theNodeShouldBeOneOfValues)
-* [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?contain sub string "([^"]*)](#theNodeShouldContainSubString)
+* [the "(JSON|YAML|XML|HTML)" response should (not )?have node "([^"]*)"](#theResponseShouldHaveNode)
+* [the "(JSON|YAML|XML|HTML)" response should have nodes "([^"]*)"](#theResponseShouldHaveNodes)
+* [the "(JSON|YAML|XML|HTML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" of value "([^"]*)"](#theNodeShouldBeOfValue)
+* [the "(JSON|YAML|XML|HTML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" and contain one of values "([^"]*)"](#theNodeShouldBeOneOfValues)
+* [the "(JSON|YAML|XML|HTML)" node "([^"]*)" should (not )?contain sub string "([^"]*)](#theNodeShouldContainSubString)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be "(array|bool|boolean|float|int|integer|map|mapping|nil|null|number|object|sequence|scalar|slice|string)"](#theNodeShouldBe)
 * [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?be slice of length "(\d+)"](#theNodeShouldBeSlice)
-* [the "(JSON|YAML|XML)" node "([^"]*)" should (not )?match regExp "([^"]*)"](#theNodeShouldMatch)
-* [the response body should (not )?have format "(JSON|YAML|XML|plain text)"](#theResponseBodyShouldHaveFormat)
+* [the "(JSON|YAML|XML|HTML)" node "([^"]*)" should (not )?match regExp "([^"]*)"](#theNodeShouldMatch)
+* [the response body should (not )?have format "(JSON|YAML|XML|HTML|plain text)"](#theResponseBodyShouldHaveFormat)
 * [the response body should be valid according to schema "([^"]*)"](#theResponseBodyShouldBeValid)
 * [the response body should be valid according to schema:](#theResponseBodyShouldBeValidAccording)
 * [the "(JSON)" node "([^"]*)" should be valid according to schema "([^"]*)"](#theNodeShouldBeValidAccording)
@@ -38,6 +38,7 @@
 * [time between last request and response should be less than or equal to "([^"]*)"](#timeBetween)
 4. [preserving data](#preservingData) -  steps that allows to save data in scenario.
 * [I save "([^"]*)" as "([^"]*)"](#iSave)
+* [I save as "([^"]*)":](#iSaveAs)
 * [I save from the last response header "([^"]*)" as "([^"]*)"](#ISaveHeader)
 * [I save from the last response "(JSON|YAML|XML)" node "([^"]*)" as "([^"]*)"](#iSaveFromThe)
 5. [debugging](#debugging) - steps that helps create tests.
@@ -390,9 +391,10 @@ When I send request "CREATE_USER"
 This section contains steps that allow to assert against last HTTP(s) response. 
 
 Some steps will accept as arguments "json-path" syntax from following libraries:
-* https://github.com/tidwall/gjson or https://github.com/oliveagle/jsonpath (JSON)
+* https://github.com/tidwall/gjson or https://github.com/oliveagle/jsonpath (JSON) or https://github.com/antchfx/jsonquery
 * https://github.com/goccy/go-yaml (YAML)
 * https://github.com/antchfx/xmlquery (XML)
+* https://github.com/antchfx/htmlquery
 
 If you would like to use your own(custom) json-path library, then you have to do following:
 
@@ -408,6 +410,9 @@ type PathFinders struct {
 
 	// XML is entity that has ability to obtain data from bytes in XML format.
 	XML pathfinder.PathFinder
+
+	// HTML is entity that has ability to obtain data from bytes in HTML format.
+	HTML pathfinder.PathFinder
 }
 ```
 
@@ -421,6 +426,9 @@ func (apiCtx *APIContext) SetYAMLPathFinder(r pathfinder.PathFinder)
 
 // SetXMLPathFinder sets new XML pathfinder for APIContext.
 func (apiCtx *APIContext) SetXMLPathFinder(r pathfinder.PathFinder)
+
+// SetHTMLPathFinder sets new HTML pathfinder for APIContext.
+func (apiCtx *APIContext) SetHTMLPathFinder(r pathfinder.PathFinder)
 ```
 
 So, you have to create struct, implement on it interface `pathfinder.PathFinder` with your json-path implementation. Then simply add small piece of code into `main_test.go` file in `InitializeScenario` method after `Scenario` initialization:
@@ -505,8 +513,8 @@ But the response status code should not be 200
 ```
 
 <a name="theResponseShouldHaveNode"></a>
-#### ^the "(JSON|YAML|XML)" response should (not )?have node "([^"]*)"$
-This step checks whether last HTTP(s) response body has/doesn't have given JSON/YAML/XML node. Argument use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above.
+#### ^the "(JSON|YAML|XML|HTML)" response should (not )?have node "([^"]*)"$
+This step checks whether last HTTP(s) response body has/doesn't have given JSON/YAML/XML/HTML node. Argument use APIContext's PathFinders field. Default setup allows to use syntax from three different libraries (for JSON) and one for YAML, XML and HTML, which are described above.
 
 Examples: 
 ```cucumber
@@ -514,15 +522,16 @@ And the "JSON" response should have node "data.0.firstName"
 But the "JSON" response should not have node "$.data[0].firstName"
 And the "YAML" response should have node "$.data[0].firstName"
 And the "XML" response should have node "//data[0]//firstName"
+And the "HTML" response should have node "//head//title"
 ```
 
 Last argument accepts template values.
 
 <a name="theResponseShouldHaveNodes"></a>
-#### ^the "(JSON|YAML|XML)" response should have nodes "([^"]*)"$
-This step checks whether last HTTP(s) response body has given JSON/YAML/XML nodes.
+#### ^the "(JSON|YAML|XML|HTML)" response should have nodes "([^"]*)"$
+This step checks whether last HTTP(s) response body has given JSON/YAML/XML/HTML nodes.
 
-Argument should contain list of expressions-strings pointing at JSON/YAML/XML nodes, acceptable by APIContext's PathFinders, separated by comma. Last argument may also contain template values.
+Argument should contain list of expressions-strings pointing at JSON/YAML/XML/HTML nodes, acceptable by APIContext's PathFinders, separated by comma. Last argument may also contain template values.
 
 Examples:
 ```cucumber
@@ -530,15 +539,16 @@ And the "JSON" response should have nodes "$.data[0].firstName, data.0.lastName,
 And the "JSON" response should have nodes "id"
 And the "YAML" response should have nodes "$.users[{{.USER1_ID}}], $.users[{{.USER2_ID}}]"
 And the "XML" response should have nodes "//id"
+And the "HTML" response should have nodes "//i[1],//i[2]"
 ```
 
 <a name="theNodeShouldBeOfValue"></a>
-#### ^the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" of value "([^"]*)"$
-This step allows to check last HTTP(s) response JSON/YAML/XML node against given value.
+#### ^the "(JSON|YAML|XML|HTML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" of value "([^"]*)"$
+This step allows to check last HTTP(s) response JSON/YAML/XML/HTML node against given value.
 
-First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML|HTML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from three different libraries for JSON and one for YAML, XML and HTML, which are described above. Argument accepts template values.
 
 Third argument `be "(bool|boolean|float|int|integer|number|scalar|string)" of` should be one of available data types that you expect.
 
@@ -551,15 +561,16 @@ And the "YAML" node "$.lastName" should be "scalar" of value "{{.RANDOM_LAST_NAM
 And the "JSON" node "{{.AGE_KEY}}" should be "int" of value "{{.RANDOM_AGE}}"
 And the "JSON" node "$.age" should be "number" of value "18"
 And the "XML" node "//age" should be "int" of value "18"
+And the "HTML" node "//head//title" should be "string" of value "my page title"
 ```
 
 <a name="theNodeShouldBeOneOfValues"></a>
-#### ^the "(JSON|YAML|XML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" and contain one of values "([^"]*)"$
-This step allows to check last HTTP(s) response `JSON/YAML/XML` node against given set of values.
+#### ^the "(JSON|YAML|XML|HTML)" node "([^"]*)" should be "(bool|boolean|float|int|integer|number|scalar|string)" and contain one of values "([^"]*)"$
+This step allows to check last HTTP(s) response `JSON/YAML/XML/HTML` node against given set of values.
 
-First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML|HTML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from three different libraries for JSON and one for YAML, XML and HTML, which are described above. Argument accepts template values.
 
 Third argument `be "(bool|boolean|float|int|integer|number|scalar|string)" of` should be one of available data types that you expect.
 
@@ -571,12 +582,12 @@ And the "JSON" node "$.age" should be "number" and contain one of values "18, 19
 ```
 
 <a name="theNodeShouldContainSubString"></a>
-#### ^the "(JSON|YAML|XML)" node "([^"]*)" should (not )?contain sub string "([^"]*)$
+#### ^the "(JSON|YAML|XML|HTML)" node "([^"]*)" should (not )?contain sub string "([^"]*)$
 This step allows to check whether string node value contains/ does not contain provided substring.
 
-First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML|HTML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from three different libraries for JSON and one for YAML, XML and HTML, which are described above. Argument accepts template values.
 
 Last argument `sub string "([^"]*)` should be any substring to check against.
 
@@ -584,6 +595,7 @@ Examples:
 ```cucumber
 And the "JSON" node "$.lastName" should not contain sub string "smith"
 But the "JSON" node "$.lastName" should contain sub string "doe"
+And the "HTML" node "//head//title" should contain sub string "App"
 ```
 
 <a name="theNodeShouldBeSlice"></a>
@@ -628,12 +640,12 @@ And the "JSON" node "data.users.0.description" should not be "map"
 ```
 
 <a name="theNodeShouldMatch"></a>
-#### ^the "(JSON|YAML|XML)" node "([^"]*)" should (not )?match regExp "([^"]*)"$
-This step allows to check whether given last HTTP(s) response body JSON/YAML/XML node matches/doesn't match given regExp.
+#### ^the "(JSON|YAML|XML|HTML)" node "([^"]*)" should (not )?match regExp "([^"]*)"$
+This step allows to check whether given last HTTP(s) response body JSON/YAML/XML/HTML node matches/doesn't match given regExp.
 
-First argument `the "(JSON|YAML|XML)" node` should be expected data format of response body.
+First argument `the "(JSON|YAML|XML|HTML)" node` should be expected data format of response body.
 
-Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from two different libraries (for JSON) and one for YAML and XML, which are described above. Argument accepts template values.
+Second argument `node "([^"]*)" should` use APIContext's PathFinders field. Default setup allows to use syntax from three different libraries for JSON and one for YAML, XML and HTML, which are described above. Argument accepts template values.
 
 Third argument `match regExp "([^"]*)"` should be valid [regular expression](https://pkg.go.dev/regexp#pkg-overview).
 
@@ -642,19 +654,22 @@ Examples:
 And the "JSON" node "lastName" should match regExp "doe-.*"
 And the "YAML" node "$.lastName" should not match regExp "doe-.*"
 And the "XML" node "//lastName" should match regExp "doe-.*"
+And the "HTML" node "//head//title" should match regExp "app-.*"
 ```
 
 <a name="theResponseBodyShouldHaveFormat"></a>
-#### ^the response body should (not )?have format "(JSON|YAML|XML|plain text)"$
+#### ^the response body should (not )?have format "(JSON|YAML|XML|HTML|plain text)"$
 This step allows to check whether given last HTTP(s) response body has/doesn't have given format.
 
-First argument `format "(JSON|YAML|XML|plain text)"` should be one of available data formats.
+First argument `format "(JSON|YAML|XML|HTML|plain text)"` should be one of available data formats.
 
 Example:
 ```cucumber
 And the response body should have format "JSON"
 And the response body should not have format "YAML"
 And the response body should have format "XML"
+And the response body should have format "plain text"
+And the response body should have format "HTML"
 ```
 
 <a name="theResponseBodyShouldBeValid"></a>
@@ -773,6 +788,21 @@ Example:
 Given I save "application/json" as "CONTENT_TYPE_JSON"
 Given I save "Paweł" as "MY_NAME"
 ```
+
+<a name="iSaveAs"></a>
+#### ^I save as "([^"]*)":$
+This step allows to save arbitrary multiline data into scenario cache under any key passed as first argument. DocString accepts template values.
+
+Example:
+```cucumber
+Given I save as "EMPTY_HEADER_AND_BODY":
+"""
+{
+    "body": {},
+    "headers": {}
+}
+"""
+``` 
 
 <a name="iSaveFromThe"></a>
 #### ^I save from the last response "(JSON|YAML|XML)" node "([^"]*)" as "([^"]*)"$
