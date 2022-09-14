@@ -1,7 +1,7 @@
 ## Overview:
 
-This repository contains skeleton that allows to write End-2-End tests with use of framework [godog](https://github.com/cucumber/godog)
-that implements 🥒[gherkin/cucumber](https://cucumber.io/docs/gherkin/) syntax using test library [gdutils](https://github.com/pawelWritesCode/gdutils).
+This repository contains skeleton that allow to write end-2-end tests for HTTP(s) API using [godog](https://github.com/cucumber/godog)
+that implements 🥒[cucumber/gherkin](https://cucumber.io/docs/gherkin/) syntax with help of [gdutils](https://github.com/pawelWritesCode/gdutils) lib.
 
 ### Example feature (test)
 
